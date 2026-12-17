@@ -1,3 +1,11 @@
+<context-hierarchy>
+  <parent src="../../../AGENTS.md" type="global-rules" />
+  <parent src="../../AGENTS.md" type="bounded-context-rules" />
+  <system-instruction>
+    AGENT: You are operating in instance/services/api. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Local Context: Instance API Application
 
 This workspace (`@elo-instance/api`) contains the Fastify 5 REST API for community-specific instance operations.
@@ -28,7 +36,7 @@ The source code under `src/` follows a domain-driven, layered responsibility mod
 Every endpoint workflow MUST adhere to the following sequence:
 
 ```
-Controller (Validation/Routing) ➔ Service (Business Logic) ➔ Repository (Persistence) ➔ Model (Mongoose)
+Controller (Validation/Routing)  Service (Business Logic)  Repository (Persistence)  Model (Mongoose)
 ```
 
 - **Controllers**: Define routes, request schemas (Zod via `fastify-type-provider-zod`), and handle HTTP responses.

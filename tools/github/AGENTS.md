@@ -1,3 +1,11 @@
+<context-hierarchy>
+  <parent src="../../AGENTS.md" type="global-rules" />
+  <parent src="../AGENTS.md" type="bounded-context-rules" />
+  <system-instruction>
+    AGENT: You are operating in tools/github. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Local Context: GitHub Tooling Ecosystem
 
 This workspace ([tools/github/](./)) implements isolated Git and GitHub CLI containerized environments and repository automation scripts.
@@ -7,9 +15,9 @@ This workspace ([tools/github/](./)) implements isolated Git and GitHub CLI cont
 ## Local Architecture & Directory Map
 
 - **[infrastructure/docker/compose.yaml](./infrastructure/docker/compose.yaml)**: Docker Compose orchestration defining the `gh` and `git` interactive service containers.
-- **[services/gh/](./services/gh)**: GitHub CLI container definition, including its [entrypoint.sh](./services/gh/entrypoint.sh) and bash extensions.
+- **[services/gh/](./services/gh)**: GitHub CLI container definition, including its `entrypoint.sh` and bash extensions.
 - **[services/git/](./services/git)**: Git CLI container definition and its [entrypoint.sh](./services/git/entrypoint.sh).
-- **[scripts/](./scripts)**: TypeScript scripts for repository management, such as changelog generation.
+- **`scripts/`**: TypeScript scripts for repository management, such as changelog generation.
 
 ---
 

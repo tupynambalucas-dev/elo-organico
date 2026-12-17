@@ -1,3 +1,11 @@
+<context-hierarchy>
+  <parent src="../../AGENTS.md" type="global-rules" />
+  <parent src="../AGENTS.md" type="bounded-context-rules" />
+  <system-instruction>
+    AGENT: You are operating in studio/penpot. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Local Context: Penpot Collaborative Design Hub
 
 This workspace (`[studio/penpot/](./)`) configures and deploys the self-hosted collaborative design services (Penpot).
@@ -6,8 +14,8 @@ This workspace (`[studio/penpot/](./)`) configures and deploys the self-hosted c
 
 ## Local Architecture & Directory Map
 
-- **[compose.yaml](./compose.yaml)**: Compose orchestration for Penpot main backend, frontend wrapper, redis cache, postgres database, and Penpot AI service (aide).
-- **[config/](./config/)**: Local configuration files for SMTP servers and database initializations.
+- **`compose.yaml`**: Compose orchestration for Penpot main backend, frontend wrapper, redis cache, postgres database, and Penpot AI service (aide).
+- **`config/`**: Local configuration files for SMTP servers and database initializations.
 
 ---
 

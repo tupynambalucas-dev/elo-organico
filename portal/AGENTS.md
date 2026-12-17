@@ -1,3 +1,10 @@
+<context-hierarchy>
+  <parent src="../AGENTS.md" type="global-rules" />
+  <system-instruction>
+    AGENT: You are operating in portal. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Bounded Context: Portal (Global Hub)
 
 This file defines the domain rules, local stack services, and workspace structure for the platform-specific **Portal Bounded Context** (`portal/`).

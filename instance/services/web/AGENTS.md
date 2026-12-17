@@ -1,3 +1,11 @@
+<context-hierarchy>
+  <parent src="../../../AGENTS.md" type="global-rules" />
+  <parent src="../../AGENTS.md" type="bounded-context-rules" />
+  <system-instruction>
+    AGENT: You are operating in instance/services/web. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Local Context: Instance Web Client Application
 
 This workspace (`@elo-instance/web`) contains the React 19 Single Page Application client for community shop and administration operations.
@@ -15,7 +23,7 @@ The client layout under `src/` is organized according to Domain-Driven Design (D
   - `admin/`: Cycle management, raw catalog parser ingestion dashboard.
   - `shop/`: Product catalog grid, cart, and Pix payment modal.
 - **[src/shared/ui/](./src/shared/ui/)**: Reusable, domain-agnostic UI elements (buttons, loaders, fields).
-- **[src/assets/](./src/assets/)**: Static icons, styles, and locales.
+- **`src/assets/`**: Static icons, styles, and locales.
 
 ---
 
