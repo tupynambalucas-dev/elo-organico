@@ -6,7 +6,6 @@
     { "path": "./studio" },
     { "path": "./tools" },
 
-    { "path": "./docs" },
     { "path": "./instance" },
     { "path": "./portal" }
   ]
