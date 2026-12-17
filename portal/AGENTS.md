@@ -18,7 +18,7 @@ Before editing or analyzing code in this context, read the local rules for the s
 - **Core Library**: [packages/core/AGENTS.md](./packages/core/AGENTS.md) — Shared types, Zod schemas, and data validation rules for the Portal domain.
 - **REST API**: [services/api/AGENTS.md](./services/api/AGENTS.md) — Fastify 5 route definitions, Mongoose models, and central orchestration logic.
 - **Web Client**: [services/web/AGENTS.md](./services/web/AGENTS.md) — React 19 visual client, Zustand state stores, and global dashboard interfaces.
-- **Workspace Roadmap**: Refer to the portal roadmap in [../docs/roadmap/03-portal.mdx](../docs/roadmap/03-portal.mdx).
+- **Workspace Roadmap**: Refer to the portal roadmap in `docs-ecosystem: projects/elo-organico` (../docs/roadmap/03-portal.mdx).
 
 ---
 

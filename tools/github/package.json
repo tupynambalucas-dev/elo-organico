@@ -19,9 +19,7 @@
     "github:services:down": "docker compose -f infrastructure/docker/compose.yaml down",
     "github:services:reset": "docker compose -f infrastructure/docker/compose.yaml down --volumes && docker compose -f infrastructure/docker/compose.yaml up -d --build gh git"
   },
-  "dependencies": {
-    "@elo-organico/docs": "workspace:*"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@elo-shared/config": "workspace:*",
     "@types/node": "catalog:",

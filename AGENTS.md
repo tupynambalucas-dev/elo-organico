@@ -41,7 +41,7 @@ the `tupynambalucas-dev/elo-organico` commercial software monorepo.
 - [studio/AGENTS.md](./studio/AGENTS.md): Local context router for creative studio.
 - [tools/README.md](./tools/README.md): MCP gateway and containerized agent tooling.
 - [tools/AGENTS.md](./tools/AGENTS.md): Local context router for developer automation.
-- [docs/README.md](./docs/README.md): Docusaurus engineering knowledge base documentation.
+- `docs-ecosystem: projects/elo-organico` (docs/README.md): Docusaurus engineering knowledge base documentation.
 - [shared/README.md](./shared/README.md): Shared configuration presets and Git validation hooks.
 
 ## Governance Standards
