@@ -1,6 +1,21 @@
+<context-hierarchy>
+  <parent src="../../../AGENTS.md" type="global-rules" />
+  <parent src="../../AGENTS.md" type="bounded-context-rules" />
+  <system-instruction>
+    AGENT: You are operating in portal/packages/core. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Local Guardrails: Portal Core Library
 
 This file defines the strict architectural rules for the `@elo-portal/core` library.
+
+## Verification Commands (Commands-First)
+
+```bash
+pnpm --filter @elo-portal/core typecheck
+pnpm --filter @elo-portal/core build
+```
 
 ---
 

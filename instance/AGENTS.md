@@ -1,3 +1,10 @@
+<context-hierarchy>
+  <parent src="../AGENTS.md" type="global-rules" />
+  <system-instruction>
+    AGENT: You are operating in instance. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Bounded Context Context: Instance (Community Stack)
 
 This file defines the domain rules, local stack services, and workspace structure for the community-specific **Instance Bounded Context** (`instance/`).
@@ -9,10 +16,10 @@ This file defines the domain rules, local stack services, and workspace structur
 Before editing or analyzing code in this context, read the local rules for the specific workspace:
 
 - **Core Library**: [packages/core/AGENTS.md](./packages/core/AGENTS.md) — Shared types, Zod schemas, and data validation rules.
-- **REST API**: [apps/api/AGENTS.md](./apps/api/AGENTS.md) — Fastify 5 route definitions, Mongoose models, and Mapped Repository logic.
-- **Web Client**: [apps/web/AGENTS.md](./apps/web/AGENTS.md) — React 19 visual client, Zustand state stores, and fluid CSS styling.
+- **REST API**: `apps/api/AGENTS.md` — Fastify 5 route definitions, Mongoose models, and Mapped Repository logic.
+- **Web Client**: `apps/web/AGENTS.md` — React 19 visual client, Zustand state stores, and fluid CSS styling.
 - **Workspace Documentation**: Refer to the community shop documentation in [docs/workspaces/instance/overview.mdx](../docs/workspaces/instance/overview.mdx).
-- **Workspace Roadmap**: Refer to the community shop roadmap in [docs/roadmap/02-instance.md](../docs/roadmap/02-instance.md).
+- **Workspace Roadmap**: Refer to the community shop roadmap in `docs/roadmap/02-instance.md`.
 
 ---
 

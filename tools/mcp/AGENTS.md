@@ -1,3 +1,11 @@
+<context-hierarchy>
+  <parent src="../../AGENTS.md" type="global-rules" />
+  <parent src="../AGENTS.md" type="bounded-context-rules" />
+  <system-instruction>
+    AGENT: You are operating in tools/mcp. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Local Context: MCP Ecosystem
 
 This workspace ([tools/mcp/](./)) implements the Server-Sent Events (SSE) adapters and Model Context Protocol (MCP) gateways.

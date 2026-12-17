@@ -1,3 +1,11 @@
+<context-hierarchy>
+  <parent src="../../AGENTS.md" type="global-rules" />
+  <parent src="../AGENTS.md" type="bounded-context-rules" />
+  <system-instruction>
+    AGENT: You are operating in tools/turborepo. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Local Context: Turborepo Infrastructure
 
 This workspace ([tools/turborepo/](./)) implements the containerized infrastructure for Turborepo's Remote Cache.

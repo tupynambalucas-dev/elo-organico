@@ -8,6 +8,14 @@
 # Elo Orgânico Platform Agent Context
 
 This document serves as the root context router (Layer 1) for AI agents operating within
+
+## Verification Commands (Commands-First)
+
+```bash
+pnpm --filter @devtupynambalucas/elo-organico typecheck
+pnpm --filter @devtupynambalucas/elo-organico build
+```
+
 the `tupynambalucas-dev/elo-organico` commercial software monorepo.
 
 ## Architectural Boundaries
@@ -62,7 +70,7 @@ Agents operating within this repository MUST autonomously engage the correspondi
   - **`plan-architect`**: Designing, structuring, authoring, and auditing architectural plans, technical analyses, and governance reports following the dual-storage standard.
   - **`router-architect`**: Authoring, auditing, or updating hierarchical `AGENTS.md` context routers.
 - **Repository Governance Plugin (`@tupynambalucas-dev/plugin-repo`)**:
-  - **`monorepo-architect`**: Maintaining monorepo configurations, pnpm catalogs, package scopes, and Turborepo pipelines.
+  - **`pnpm-workspace-architect`**: Maintaining monorepo configurations, pnpm catalogs, package scopes, and Turborepo pipelines.
   - **`readme-architect` & `readme-auditor`**: Authoring or auditing `README.md` files and preserving recursive navigation.
   - **`community-health-architect`**: Auditing and aligning governance and health files.
 - **GitHub Flow Plugin (`@tupynambalucas-dev/plugin-github-flow`)**:

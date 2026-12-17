@@ -1,3 +1,10 @@
+<context-hierarchy>
+  <parent src="../AGENTS.md" type="global-rules" />
+  <system-instruction>
+    AGENT: You are operating in tools. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Workspace Context: Tools & Automation
 
 This file defines the domain rules, containerized services, and directory structure for the **Tools and AI Agents Workspace** (`tools/`).
@@ -12,7 +19,7 @@ Before editing or analyzing code in this tools context, read the local rules for
 - **AI Agents**: [agents/AGENTS.md](./agents/AGENTS.md) — Docker-out-of-Docker containerized terminals and shell environments.
 - **Turborepo**: [turborepo/AGENTS.md](./turborepo/AGENTS.md) — Self-hosted Remote Cache server.
 - **Workspace Documentation**: Refer to the tools documentation in [docs/workspaces/tools/overview.mdx](../docs/workspaces/tools/overview.mdx).
-- **Workspace Roadmap**: Refer to the tools roadmap in [docs/roadmap/05-tools.md](../docs/roadmap/05-tools.md).
+- **Workspace Roadmap**: Refer to the tools roadmap in `docs/roadmap/05-tools.md`.
 
 ---
 

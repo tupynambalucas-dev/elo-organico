@@ -1,6 +1,21 @@
+<context-hierarchy>
+  <parent src="../../../AGENTS.md" type="global-rules" />
+  <parent src="../../AGENTS.md" type="bounded-context-rules" />
+  <system-instruction>
+    AGENT: You are operating in portal/services/api. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Local Guardrails: Portal REST API
 
 This file dictates the rules for modifying the `@elo-portal/api` backend service.
+
+## Verification Commands (Commands-First)
+
+```bash
+pnpm --filter @elo-portal/api typecheck
+pnpm --filter @elo-portal/api build
+```
 
 ---
 

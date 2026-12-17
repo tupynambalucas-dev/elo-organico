@@ -1,3 +1,11 @@
+<context-hierarchy>
+  <parent src="../../../AGENTS.md" type="global-rules" />
+  <parent src="../../AGENTS.md" type="bounded-context-rules" />
+  <system-instruction>
+    AGENT: You are operating in instance/packages/core. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
+  </system-instruction>
+</context-hierarchy>
+
 # Local Context: Instance Core Package
 
 This package (`@elo-instance/core`) is the Single Source of Truth (SSOT) for data contracts, validation schemas, and TypeScript interfaces shared across the community instance stack.
@@ -9,7 +17,7 @@ This package (`@elo-instance/core`) is the Single Source of Truth (SSOT) for dat
 All codebase symbols and schemas in this library are organized under `src/`:
 
 - **[src/schemas/](./src/schemas/)**: Central Zod schema definitions for requests, responses, and validation rules (e.g. `user.schema.ts`, `product.schema.ts`, `cycle.schema.ts`).
-- **[src/types/](./src/types/)**: TypeScript type definitions and interfaces, both derived from Zod schemas (using `z.infer<typeof schema>`) and declared manually.
+- **`src/types/`**: TypeScript type definitions and interfaces, both derived from Zod schemas (using `z.infer<typeof schema>`) and declared manually.
 - **[src/index.ts](./src/index.ts)**: Main entry point exporting all public interfaces, schemas, and constants.
 
 ---
