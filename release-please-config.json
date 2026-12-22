@@ -1,0 +1,92 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "group-pull-request-title-pattern": "chore(release): release main",
+  "pull-request-title-pattern": "chore(release): release ${component} ${version}",
+  "changelog-sections": [
+    { "type": "feat", "section": "Features & Capabilities", "hidden": false },
+    { "type": "fix", "section": "Bug Fixes & Corrections", "hidden": false },
+    { "type": "perf", "section": "Performance Optimizations", "hidden": false },
+    { "type": "refactor", "section": "Refactoring & Internal Architecture", "hidden": false },
+    { "type": "docs", "section": "Documentation & Specifications", "hidden": false },
+    { "type": "security", "section": "Security & Vulnerability Patches", "hidden": false },
+    { "type": "revert", "section": "Reverts & Rollbacks", "hidden": false },
+    { "type": "chore", "scope": "deps", "section": "Dependencies", "hidden": false },
+    { "type": "chore", "scope": "deps-dev", "section": "Dependencies", "hidden": false },
+    { "type": "chore", "scope": "release", "section": "Releases", "hidden": true },
+    { "type": "chore", "section": "Maintenance", "hidden": false },
+    { "type": "build", "section": "Maintenance", "hidden": false },
+    { "type": "ci", "section": "Maintenance", "hidden": false },
+    { "type": "test", "section": "Maintenance", "hidden": false },
+    { "type": "style", "section": "Styling & Linting", "hidden": true }
+  ],
+  "include-commit-authors": true,
+  "component-no-space": true,
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "@devtupynambalucas/elo-organico",
+      "changelog-path": "CHANGELOG.md"
+    },
+    "instance/packages/core": {
+      "release-type": "node",
+      "package-name": "@elo-instance/core"
+    },
+    "instance/services/api": {
+      "release-type": "node",
+      "package-name": "@elo-instance/api"
+    },
+    "instance/services/web": {
+      "release-type": "node",
+      "package-name": "@elo-instance/web"
+    },
+    "portal/packages/core": {
+      "release-type": "node",
+      "package-name": "@elo-portal/core"
+    },
+    "portal/services/api": {
+      "release-type": "node",
+      "package-name": "@elo-portal/api"
+    },
+    "portal/services/web": {
+      "release-type": "node",
+      "package-name": "@elo-portal/web"
+    },
+    "shared/config": {
+      "release-type": "node",
+      "package-name": "@elo-shared/config"
+    },
+    "shared/git": {
+      "release-type": "node",
+      "package-name": "@elo-shared/git"
+    },
+    "studio/assets": {
+      "release-type": "node",
+      "package-name": "@elo-studio/assets"
+    },
+    "studio/penpot": {
+      "release-type": "node",
+      "package-name": "@elo-studio/penpot"
+    },
+    "tools/agents": {
+      "release-type": "node",
+      "package-name": "@elo-tools/agents"
+    },
+    "tools/github": {
+      "release-type": "node",
+      "package-name": "@elo-tools/github"
+    },
+    "tools/mcp": {
+      "release-type": "node",
+      "package-name": "@elo-tools/mcp"
+    },
+    "tools/turborepo": {
+      "release-type": "node",
+      "package-name": "@elo-tools/turborepo"
+    }
+  },
+  "plugins": [
+    {
+      "type": "node-workspace"
+    }
+  ]
+}
