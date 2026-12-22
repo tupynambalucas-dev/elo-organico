@@ -28,7 +28,7 @@ the `tupynambalucas-dev/elo-organico` commercial software monorepo.
   - `studio/`: Brand design tokens, SVG icon library, self-hosted Penpot services, and 3D assets.
   - `tools/`: Local MCP server adapters, Docker tooling, containerized agent runtime environments.
   - `docs/`: Docusaurus technical documentation portal (Handbook, Architecture, and Roadmaps).
-  - `shared/`: Common tooling, ESLint configs, Prettier presets, and Husky git validation hooks.
+  - `shared/`: Common tooling, ESLint configs, Prettier presets, and Lefthook git validation hooks.
 
 ## Workspace Navigation
 

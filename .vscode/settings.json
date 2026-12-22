@@ -28,10 +28,6 @@
     {
       "fileMatch": [".prettierrc", "**/prettierrc.json"],
       "url": "./.vscode/schemas/schema-prettierrc.json"
-    },
-    {
-      "fileMatch": [".changeset/config.json"],
-      "url": "./.vscode/schemas/schema-changesets.json"
     }
   ],
 

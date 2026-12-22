@@ -6,7 +6,7 @@ Common tooling, configuration presets, and Git validation infrastructure across 
 
 ## 1. Architecture Overview
 
-Houses shared ESLint configs, Prettier presets, and Husky git validation hooks.
+Houses shared ESLint configs, Prettier presets, and Lefthook git validation hooks.
 
 ---
 
