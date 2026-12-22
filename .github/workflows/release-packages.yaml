@@ -38,7 +38,7 @@ jobs:
           private-key: ${{ secrets.CI_BOT_PRIVATE_KEY }}
 
       - name: Process Bumps and Generate Release PR
-        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.5.1
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v1.5.1
         with:
           version: pnpm version:bump
           commit: 'chore(release): bump package versions and update changelogs'
