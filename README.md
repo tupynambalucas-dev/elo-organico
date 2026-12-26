@@ -72,7 +72,6 @@ elo-organico/
 | **Platform Portal**    | `portal/`   | [`portal/README.md`](./portal/README.md)     | [`portal/AGENTS.md`](./portal/AGENTS.md)     | Multi-tenant SaaS orchestration, platform landing page, global tenant gateway.       |
 | **Studio & Design**    | `studio/`   | [`studio/README.md`](./studio/README.md)     | [`studio/AGENTS.md`](./studio/AGENTS.md)     | Brand tokens, SVG icons, self-hosted Penpot services, and 3D assets.                 |
 | **Tools & Automation** | `tools/`    | [`tools/README.md`](./tools/README.md)       | [`tools/AGENTS.md`](./tools/AGENTS.md)       | Local MCP server adapters, Docker tooling, containerized agent runtime environments. |
-| **Documentation Hub**  | `docs/`     | [`docs/README.md`](./docs/README.md)         | _(inherits root)_                            | Docusaurus technical documentation portal (Handbook, Architecture, and Roadmaps).    |
 | **Shared Tooling**     | `shared/`   | [`shared/README.md`](./shared/README.md)     | _(inherits root)_                            | Shared ESLint configurations, Prettier settings, and Git lifecycle hooks.            |
 
 ---

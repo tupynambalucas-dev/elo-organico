@@ -1,4 +1,4 @@
-# Elo Orgânico - Community Instance Workspace
+# Elo Organico Community Instance (`@elo-instance/workspace`)
 
 This directory contains the community-specific domain workspace, which manages the Community Shop and local Administration Panel. This is the primary focus of the project's current phase (Single-Instance Mastery).
 
@@ -8,17 +8,17 @@ This directory contains the community-specific domain workspace, which manages t
 
 The workspace is split into three main packages:
 
-### 1. [Community Web Client](./apps/web/README.md) (`apps/web/`)
+### 1. [Community Web Client](./services/web/README.md) (`services/web/`)
 
 A React 19 Single Page Application serving the Customer Shop and local Administration Dashboard.
 
-- **Detailed Guide:** Refer to the [Web Client README](./apps/web/README.md).
+- **Detailed Guide:** Refer to the [Web Client README](./services/web/README.md).
 
-### 2. [Community REST API](./apps/api/README.md) (`apps/api/`)
+### 2. [Community REST API](./services/api/README.md) (`services/api/`)
 
 A Fastify 5 REST API handling domain routing, database persistence, and community-specific service logic.
 
-- **Detailed Guide:** Refer to the [REST API README](./apps/api/README.md).
+- **Detailed Guide:** Refer to the [REST API README](./services/api/README.md).
 
 ### 3. [Instance Core Library](./packages/core/README.md) (`packages/core/`)
 
