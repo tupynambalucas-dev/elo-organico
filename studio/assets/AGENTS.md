@@ -1,53 +1,44 @@
 <context-hierarchy>
   <parent src="../../AGENTS.md" type="global-rules" />
   <parent src="../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in studio/assets. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Workspace Context: Studio Bucket Synchronizer
+# Studio Assets & R2 Synchronizer Agent Context Router (`@elo-studio/assets`)
 
-This file establishes the localized rules, stack-specific standards, and engineering guardrails for AI agents working within the `@elo-studio/assets` asset synchronization tool (`[studio/bucket/](./)`).
+Package context router (Layer 3) for `@elo-studio/assets`, housing brand design assets and the TypeScript ESM Cloudflare R2 bidirectional synchronization engine.
 
 ## Verification Commands (Commands-First)
 
 ```bash
 pnpm --filter @elo-studio/assets typecheck
+pnpm --filter @elo-studio/assets lint
+pnpm --filter @elo-studio/assets bucket
 ```
 
----
+## Architectural Boundaries & Ubiquitous Language
 
-## Technical Stack & Dependencies
+- **ESM TypeScript Stack**: Uses `@aws-sdk/client-s3`, `@smithy/node-http-handler` (tuned HTTP/HTTPS connection pooling), `glob` for filesystem scanning, and `dotenv` loading `.env.studio.bucket`.
+- **Manifest-Driven Discovery**: All synchronization targets MUST resolve dynamically from `assets-manifest.json`—never hardcode asset directory paths.
+- **Direct Root Uploads**: Objects upload directly to bucket root prefixes (`images/...`, `raw/...`) per `assets-manifest.json` rather than nested `studio/` prefixes.
 
-All files in this workspace MUST be strictly written in TypeScript complying with ESM module execution. The tech stack consists of:
+## Navigation Table
 
-- **Storage Adapter**: `@aws-sdk/client-s3` (defined in `package.json`).
-- **HTTP Handler**: `@smithy/node-http-handler` (defined in `package.json`), configured with customized HTTP/HTTPS agents for connection pooling and lifecycle tuning.
-- **Filesystem Scanner**: `glob` (defined in `package.json`).
-- **Config Loader**: `dotenv` (defined in `package.json`), which loads variables from the dynamic environment file `.env.studio.bucket`.
+|  Layer  | Structural Unit                        | Context Router           | Documentation                                  | Responsibility                                                      |
+| :-----: | :------------------------------------- | :----------------------- | :--------------------------------------------- | :------------------------------------------------------------------ |
+| **L3**  | **Assets Root (`@elo-studio/assets`)** | [AGENTS.md](./AGENTS.md) | [README.md](./README.md)                       | R2 sync architecture, environment config, and CLI guide.            |
+| **Src** | **Sync Engine (`bucket/`)**            | _(package scope)_        | [bucket/](./bucket/)                           | Orchestrator, S3 adapter, glob discovery, and `@clack/prompts` CLI. |
+| **Src** | **Asset Manifest**                     | _(package scope)_        | [assets-manifest.json](./assets-manifest.json) | Declarative target paths for push/pull R2 replication.              |
+| **Src** | **Source Assets (`src/`)**             | _(package scope)_        | [src/](./src/)                                 | Brand tokens, icons, and web-ready asset definitions.               |
 
----
+## Operational & Security Guardrails
 
-## Core Engineering Guardrails
+- **Cloudflare R2 Free-Tier Optimization**: Minimize Class A (1M/mo) and Class B (10M/mo) operations by always comparing local file size and MD5 hash against remote object size and ETag before transferring.
+- **Strict Boolean Logic**: Conditionals MUST be explicit (`value === true`, `value !== undefined`); never rely on implicit truthiness.
+- **No Floating Promises**: Fully await every asynchronous call; use `void` only for intentionally detached background tasks.
+- **Secret Hygiene**: Never commit `.env.studio.bucket` or R2 access keys.
 
-1. **Free-Tier Optimization (Cloudflare R2)**:
-   - Operations MUST minimize Class A and Class B API calls to guarantee usage remains under the free monthly quotas (1M Class A, 10M Class B).
-   - **No redundant uploads/downloads**: AI agents MUST ALWAYS compare the local file's size and MD5 hash against the remote object's size and ETag.
-   - **Never hardcode paths**: AI agents MUST ALWAYS resolve synchronization targets dynamically from `assets-manifest.json`.
+## Required Skills
 
-2. **Strict Boolean Logic & Optional Parameters**:
-   - Conditionals MUST ALWAYS be explicit. Use `if (value === true)` or `if (value !== undefined)`. AI agents MUST NEVER rely on implicit truthiness.
-
-3. **No Unawaited Promises**:
-   - All asynchronous calls MUST ALWAYS be fully awaited. AI agents MUST NEVER leave asynchronous promises floating. Use `void` only for explicit background processes that are intentionally detached.
-
----
-
-## Scoped Quality Verification
-
-Before completing any code or structure edits, AI agents MUST run validation checks from the monorepo root:
-
-- **Typecheck**: `pnpm studio:typecheck`
-- **Linter**: `pnpm studio:lint`
-- **Verify Git Status**: `git status` to ensure a clean working tree.
+- `router-architect`
+- `infisical-vault-operator`
+- `github-flow-operator`

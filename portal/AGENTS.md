@@ -1,58 +1,50 @@
 <context-hierarchy>
   <parent src="../AGENTS.md" type="global-rules" />
-  <system-instruction>
-    AGENT: You are operating in portal. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Bounded Context: Portal (Global Hub)
+# Portal Bounded Context Agent Context Router
 
-This file defines the domain rules, local stack services, and workspace structure for the platform-specific **Portal Bounded Context** (`portal/`).
+Subsystem context router (Layer 2) for the platform-wide **Portal Bounded Context** (`portal/`), managing the global SaaS hub, multi-instance orchestration, centralized billing, and geolocation-based discovery.
 
----
+## Verification Commands (Commands-First)
+
+```bash
+pnpm portal:typecheck
+pnpm portal:lint
+pnpm portal:build
+pnpm portal:dev
+```
+
+## Architectural Boundaries & Ubiquitous Language
+
+- **Global Platform Hub**: Manages multi-tenant SaaS operations, centralized billing, supplier dashboards, and tenant routing independently from individual community instances.
+- **Dependency Direction**: `@elo-portal/web` and `@elo-portal/api` depend exclusively on `@elo-portal/core` as the Single Source of Truth (SSOT) for Zod schemas and TypeScript contracts.
+- **Isolated Data Stack**: Runs dedicated local infrastructure containers (MongoDB on port `27018`, Redis on port `6380`) separate from `instance/`.
+- **State & Action Segregation**: Client Zustand stores strictly separate state properties from action methods and expose atomic selector hooks.
 
 ## Bounded Context Navigation
 
-Before editing or analyzing code in this context, read the local rules for the specific workspace:
+| Layer  | Structural Unit                      | Context Router                                       | Documentation                                        | Responsibility                                                    |
+| :----: | :----------------------------------- | :--------------------------------------------------- | :--------------------------------------------------- | :---------------------------------------------------------------- |
+| **L2** | **Portal Root (`portal/`)**          | [AGENTS.md](./AGENTS.md)                             | [README.md](./README.md)                             | Global SaaS hub orchestration and local Docker Compose lifecycle. |
+| **L3** | **Portal Core (`@elo-portal/core`)** | [packages/core/AGENTS.md](./packages/core/AGENTS.md) | [packages/core/README.md](./packages/core/README.md) | Platform Zod schemas, SaaS DTOs, and framework-agnostic types.    |
+| **L3** | **Portal API (`@elo-portal/api`)**   | [services/api/AGENTS.md](./services/api/AGENTS.md)   | [services/api/README.md](./services/api/README.md)   | Fastify 5 platform API, Mongoose repositories, and BullMQ queues. |
+| **L3** | **Portal Web (`@elo-portal/web`)**   | [services/web/AGENTS.md](./services/web/AGENTS.md)   | [services/web/README.md](./services/web/README.md)   | React 19 + Vite SaaS dashboard shell and tenant management UI.    |
 
-- **Core Library**: [packages/core/AGENTS.md](./packages/core/AGENTS.md) — Shared types, Zod schemas, and data validation rules for the Portal domain.
-- **REST API**: [services/api/AGENTS.md](./services/api/AGENTS.md) — Fastify 5 route definitions, Mongoose models, and central orchestration logic.
-- **Web Client**: [services/web/AGENTS.md](./services/web/AGENTS.md) — React 19 visual client, Zustand state stores, and global dashboard interfaces.
-- **Workspace Roadmap**: Refer to the portal roadmap in `docs-ecosystem: projects/elo-organico` (../docs/roadmap/03-portal.mdx).
+## Operational & Security Guardrails
 
----
+- **No Cross-Context Imports**: Never import modules, constants, schemas, or helpers from `instance/` or `@elo-instance/*`.
+- **Catalog Integrity**: Declare all dependencies using workspace catalogs defined in `pnpm-workspace.yaml`.
+- **Local Stack Lifecycle**: Use root commands (`pnpm portal:up`, `pnpm portal:down`, `pnpm portal:reset`, `pnpm portal:staging`, `pnpm portal:prod`) to manage Docker Compose services.
 
-## Bounded Context Architecture
+## Architectural Plans & Dual-Storage Matrix
 
-The Portal context manages all global-level operations (platform hub, billing, supplier dashboards). It is architected for strict domain isolation and scalability.
+- Store `pt-BR` plans under `../.agents/plans/{pending,backlog,completed,superseded}/<slug>/` and mirror identically in `<appDataDir>/brain/<conversation-id>/<slug>/`.
 
-```mermaid
-graph TD
-    subgraph "Portal_Context"
-        Web["@elo-portal/web (Vite/React)"]
-        API["@elo-portal/api (Fastify 5)"]
-        Core["@elo-portal/core (Zod library)"]
-    end
-    Web --> Core
-    API --> Core
-```
+## Required Skills
 
-- **Canonical Database**: The database connection parses Mongoose connection strings for the global platform hub.
-- **State & Action Segregation**: State management in the client strictly separates properties from actions in Zustand stores, exporting atomic selectors.
-
----
-
-## Context Isolation Guardrails
-
-1. **No Cross-Context Imports**: You MUST NEVER import modules, constants, validation schemas, or helper functions from the `instance/` directory. All shared utilities or assets must be locally duplicated or centralized in global tooling workspaces if permitted. You must strictly use `@elo-portal/core`.
-2. **Catalog Integrity**: All dependencies must declare versions using workspace catalogs defined in `pnpm-workspace.yaml`.
-
----
-
-## Local Lifecycle Commands
-
-Run these commands from the monorepo root to manage the portal stack:
-
-- `pnpm portal:dev`: Boots the local compose databases, builds `@elo-portal/core`, and runs `@elo-portal/api` and `@elo-portal/web` concurrently.
-- `pnpm portal:up`: Boots only the MongoDB and Redis containers for the portal.
-- `pnpm portal:down`: Stops local Docker containers and releases ports.
+- `router-architect`
+- `pnpm-workspace-architect`
+- `readme-architect`
+- `github-flow-operator`
+- `infisical-vault-operator`

@@ -1,32 +1,41 @@
 <context-hierarchy>
   <parent src="../../../AGENTS.md" type="global-rules" />
   <parent src="../../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in portal/services/web. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Local Guardrails: Portal Web Client
+# Portal Web Client Agent Context Router (`@elo-portal/web`)
 
-This file dictates the rules for modifying the `@elo-portal/web` client application.
+Package context router (Layer 3) for `@elo-portal/web`, the React 19 + Vite Single Page Application serving the global Portal Dashboard for tenant management and logistics administration.
 
 ## Verification Commands (Commands-First)
 
 ```bash
 pnpm --filter @elo-portal/web typecheck
+pnpm --filter @elo-portal/web lint
 pnpm --filter @elo-portal/web build
 ```
 
----
+## Architectural Boundaries & Ubiquitous Language
 
-## Architectural Rules
+- **Strict Core Dependency**: Import all shared types, payload definitions, and API response structures exclusively from `@elo-portal/core`.
+- **State Segregation**: Zustand stores MUST strictly separate state properties from action methods and expose atomic selector hooks rather than returning full store objects.
+- **Component Modularity**: Compose semantic HTML components cleanly without generic `div` soup and integrate with `@elo-portal/api` via Axios.
 
-1. **Strict Core Dependency**: All shared types, payload definitions, and API response structures MUST be imported from `@elo-portal/core`.
-2. **Context Isolation**: You MUST NEVER import components, hooks, or stores from `instance/` or `@elo-instance/core`.
-3. **State Segregation**: Zustand stores must strictly separate state properties from action methods. Export atomic selectors instead of returning the entire store object.
+## Navigation Table
 
-## Component Standards
+|  Layer  | Structural Unit                  | Context Router           | Documentation                  | Responsibility                                         |
+| :-----: | :------------------------------- | :----------------------- | :----------------------------- | :----------------------------------------------------- |
+| **L3**  | **Web Root (`@elo-portal/web`)** | [AGENTS.md](./AGENTS.md) | [README.md](./README.md)       | Vite SPA overview, developer guide, and build scripts. |
+| **Pkg** | **Package Manifest**             | _(package scope)_        | [package.json](./package.json) | Workspace dependencies and frontend build pipeline.    |
 
-- Keep components modular and reusable.
-- Apply semantic HTML and avoid generic `div` soup.
-- Ensure all asynchronous interactions (like API calls) are properly awaited or caught.
+## Operational & Security Guardrails
+
+- **Context Isolation**: Never import components, hooks, stores, or schemas from `instance/` or `@elo-instance/core`.
+- **Async Error Handling**: Properly await and handle errors for all asynchronous API interactions.
+- **Catalog Discipline**: Maintain dependency versions via `pnpm-workspace.yaml` catalogs.
+
+## Required Skills
+
+- `router-architect`
+- `modern-web-guidance`
+- `github-flow-operator`

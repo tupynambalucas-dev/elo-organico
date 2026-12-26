@@ -1,41 +1,44 @@
 <context-hierarchy>
   <parent src="../../AGENTS.md" type="global-rules" />
   <parent src="../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in tools/github. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Local Context: GitHub Tooling Ecosystem
+# GitHub Tooling Ecosystem Agent Context Router (`@elo-tools/github`)
 
-This workspace ([tools/github/](./)) implements isolated Git and GitHub CLI containerized environments and repository automation scripts.
+Package context router (Layer 3) for `@elo-tools/github`, providing containerized `gh` and `git` interactive CLI environments alongside TypeScript repository automation utilities.
 
----
+## Verification Commands (Commands-First)
 
-## Local Architecture & Directory Map
+```bash
+pnpm --filter @elo-tools/github typecheck
+pnpm --filter @elo-tools/github lint
+pnpm --filter @elo-tools/github github:services:up
+```
 
-- **[infrastructure/docker/compose.yaml](./infrastructure/docker/compose.yaml)**: Docker Compose orchestration defining the `gh` and `git` interactive service containers.
-- **[services/gh/](./services/gh)**: GitHub CLI container definition, including its `entrypoint.sh` and bash extensions.
-- **[services/git/](./services/git)**: Git CLI container definition and its [entrypoint.sh](./services/git/entrypoint.sh).
-- **`scripts/`**: TypeScript scripts for repository management, such as changelog generation.
+## Architectural Boundaries & Ubiquitous Language
 
----
+- **Containerized CLI Parity**: `gh` and `git` containers mount the monorepo root at `/workspace` so developers and CI run identical CLI versions and extensions.
+- **TypeScript Automation (`automation/`)**: Executable TypeScript scripts executed on-the-fly with `tsx` for repository governance and release utilities.
+- **Bash Extensions**: Custom shell helpers loaded by the `gh` and `git` container entrypoints.
 
-## GitHub Tooling Guardrails
+## Navigation Table
 
-1. **Volume Mount Integrity**: Container entrypoints MUST assume the monorepo root is mounted at `/workspace`. All internal paths MUST be absolute starting with `/workspace/tools/github/`.
-2. **Environment Variable Injection**: Authentication tokens (e.g., `GH_TOKEN`) MUST be provided exclusively through local `.env` files. NEVER hardcode credentials in bash extensions or TypeScript scripts.
-3. **Bash Strict Mode**: All bash scripts and extensions MUST declare `set -euo pipefail` to ensure robust error handling and prevent silent failures.
-4. **TypeScript Execution**: Scripts MUST be executed using `tsx` to handle TypeScript compilation on-the-fly without emitting artifacts.
+|   Layer   | Structural Unit                       | Context Router           | Documentation                                                              | Responsibility                                                                             |
+| :-------: | :------------------------------------ | :----------------------- | :------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
+|  **L3**   | **GitHub Root (`@elo-tools/github`)** | [AGENTS.md](./AGENTS.md) | [README.md](./README.md)                                                   | Containerized Git/GitHub CLI setup and environment reference.                              |
+| **Infra** | **Docker Compose**                    | _(package scope)_        | [infrastructure/docker/compose.yaml](./infrastructure/docker/compose.yaml) | Orchestration for `gh` and `git` interactive containers.                                   |
+|  **Svc**  | **GitHub CLI (`services/gh/`)**       | _(package scope)_        | [services/gh/](./services/gh/)                                             | `gh` container Dockerfile, entrypoint, and shell extensions.                               |
+|  **Svc**  | **Git CLI (`services/git/`)**         | _(package scope)_        | [services/git/](./services/git/)                                           | `git` container Dockerfile and entrypoint ([entrypoint.sh](./services/git/entrypoint.sh)). |
+|  **Src**  | **Automation (`automation/`)**        | _(package scope)_        | [automation/](./automation/)                                               | TypeScript repository management and automation scripts.                                   |
 
----
+## Operational & Security Guardrails
 
-## Scoped Commands
+- **Absolute Container Paths**: Container entrypoints MUST assume `/workspace` as the monorepo root and address internal paths under `/workspace/tools/github/`.
+- **Bash Strict Mode**: Every shell script and extension MUST declare `set -euo pipefail`.
+- **Secret Hygiene**: Inject `GH_TOKEN` strictly via untracked local `.env*` files or Infisical; never hardcode tokens in shell extensions or TypeScript scripts.
 
-Run these scripts from the monorepo root:
+## Required Skills
 
-- `pnpm github:services:up`: Boots the `gh` and `git` interactive containers in the background.
-- `pnpm github:services:down`: Stops the running containers.
-- `pnpm github:services:reset`: Stops, removes volumes, and restarts the environment with fresh builds.
-- `pnpm github:generate:changelog`: Runs the changelog generation script.
-- `pnpm github:generate:roadmap`: Runs the roadmap generation script.
+- `router-architect`
+- `github-flow-operator`
+- `infisical-vault-operator`

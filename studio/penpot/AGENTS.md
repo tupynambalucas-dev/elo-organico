@@ -1,37 +1,42 @@
 <context-hierarchy>
   <parent src="../../AGENTS.md" type="global-rules" />
   <parent src="../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in studio/penpot. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Local Context: Penpot Collaborative Design Hub
+# Studio Penpot Design Hub Agent Context Router (`@elo-studio/penpot`)
 
-This workspace (`[studio/penpot/](./)`) configures and deploys the self-hosted collaborative design services (Penpot).
+Package context router (Layer 3) for `@elo-studio/penpot`, orchestrating the self-hosted Penpot collaborative design platform and AI assistant (`aide`) via Docker Compose.
 
----
+## Verification Commands (Commands-First)
 
-## Local Architecture & Directory Map
+```bash
+pnpm --filter @elo-studio/penpot penpot:up
+pnpm --filter @elo-studio/penpot penpot:down
+pnpm --filter @elo-studio/penpot aide:up
+```
 
-- **`compose.yaml`**: Compose orchestration for Penpot main backend, frontend wrapper, redis cache, postgres database, and Penpot AI service (aide).
-- **`config/`**: Local configuration files for SMTP servers and database initializations.
+## Architectural Boundaries & Ubiquitous Language
 
----
+- **Self-Hosted Collaborative Stack**: Bundles Penpot backend, frontend, PostgreSQL database, Redis cache, and the optional Penpot AI assistant (`aide`).
+- **Fixed Local Port**: Penpot exposes host port `9005` (`http://localhost:9005`) by default for consistent local developer routing.
+- **S3 Asset Persistence**: Uploaded design assets persist in S3-compatible object storage configured through environment variables (`PENPOT_BUCKET_NAME` and access keys).
 
-## Penpot Guardrails
+## Navigation Table
 
-1. **Volume Mappings**: AI agents MUST ALWAYS ensure that database assets (PostgreSQL) and session volumes are correctly bound to avoid design data loss during container updates.
-2. **S3 Assets Persistence**: The Penpot application uses S3-compatible object storage to persist assets and uploads. AI agents MUST verify that S3 configurations (`PENPOT_BUCKET_NAME`, credentials) are loaded correctly from local env properties.
-3. **Port Collisions**: Penpot services run on host port `9005` by default. AI agents MUST NEVER change this port in dev compose files to ensure smooth routing.
+|   Layer   | Structural Unit                        | Context Router           | Documentation                        | Responsibility                                            |
+| :-------: | :------------------------------------- | :----------------------- | :----------------------------------- | :-------------------------------------------------------- |
+|  **L3**   | **Penpot Root (`@elo-studio/penpot`)** | [AGENTS.md](./AGENTS.md) | [README.md](./README.md)             | Self-hosted Penpot setup, ports, and lifecycle scripts.   |
+| **Infra** | **Docker Infrastructure**              | _(package scope)_        | [infrastructure/](./infrastructure/) | Docker Compose orchestration and environment templates.   |
+|  **Svc**  | **Penpot Services**                    | _(package scope)_        | [services/](./services/)             | Service-specific configuration and assistant definitions. |
 
----
+## Operational & Security Guardrails
 
-## Scoped Commands
+- **Volume Persistence**: Always verify PostgreSQL and session volume bindings before container updates or resets to prevent design data loss.
+- **Port Stability**: Never alter host port `9005` in development Compose definitions.
+- **Secret Hygiene**: Never commit `PENPOT_SECRET_KEY`, database passwords, or S3 bucket keys; inject via untracked `.env` files or Infisical.
 
-Run these scripts from the monorepo root:
+## Required Skills
 
-- `pnpm penpot:up`: Builds and runs Penpot local containers.
-- `pnpm penpot:down`: Stops local Penpot containers.
-- `pnpm penpot:reset`: Recreates compose containers.
-- `pnpm penpot:aide:up`: Boots Penpot AI assistant.
+- `router-architect`
+- `infisical-vault-operator`
+- `github-flow-operator`
