@@ -1,42 +1,46 @@
 <context-hierarchy>
   <parent src="../../AGENTS.md" type="global-rules" />
   <parent src="../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in tools/agents. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Local Context: AI Agents Workspace
+# Containerized AI Agents Agent Context Router (`@elo-tools/agents`)
 
-This workspace ([tools/agents/](./)) deploys containerized AI development terminals (Google Antigravity CLI and GitHub Copilot CLI) to guarantee environment parity.
+Package context router (Layer 3) for `@elo-tools/agents`, deploying containerized AI development terminals (Google Antigravity CLI and GitHub Copilot CLI) for reproducible developer environments.
 
----
+## Verification Commands (Commands-First)
 
-## Local Architecture & Directory Map
+```bash
+pnpm --filter @elo-tools/agents agents:up
+pnpm --filter @elo-tools/agents agents:down
+pnpm --filter @elo-tools/agents antigravity:auth
+pnpm --filter @elo-tools/agents copilot:auth
+```
 
-- **[infrastructure/docker/compose.yaml](./infrastructure/docker/compose.yaml)**: Docker Compose orchestration defining the `antigravity` and `copilot` containers.
-- **[infrastructure/docker/.env.example](./infrastructure/docker/.env.example)**: Environment template file.
-- **[infrastructure/config/mcp.config.json](./infrastructure/config/mcp.config.json)**: Shared Model Context Protocol client configuration mapped to the agent workspaces.
-- **[services/antigravity/Dockerfile](./services/antigravity/Dockerfile)**: Dockerfile baking in the custom Google Antigravity CLI binary and dependencies.
-- **[services/copilot/Dockerfile](./services/copilot/Dockerfile)**: Dockerfile baking in Node 22, PNPM 11, and GitHub Copilot CLI.
+## Architectural Boundaries & Ubiquitous Language
 
----
+- **Shared Bridge Topology**: Agent containers (`agent-antigravity`, `agent-copilot`) run on the private `elo-agents-net` bridge network and connect to the unified MCP gateway (`elo.internal.tools.mcp:3005`).
+- **Bind-Mounted Runtime Config**: Settings, skills, and MCP endpoints are injected via read-only/read-write bind mounts rather than baked into image layers.
+- **OAuth Volume Persistence**: Authentication tokens and session caches persist on the host under `data/antigravity/` (`/root/.gemini/`) and `data/copilot/` (`/root/.copilot/`).
 
-## Agents Guardrails
+## Navigation Table
 
-1. **Docker-out-of-Docker (DooD)**: The docker socket (`/var/run/docker.sock`) is mounted inside the container. Verify that any docker execution from within the agent container targets host resources safely.
-2. **Mount Parity**: Ensure that directory mappings between the host and the container are fully aligned (using identical paths) to prevent file-link resolving failures during task compilation.
-3. **Session Cache Integrity**: OAuth authentication tokens and configurations for Copilot and Antigravity MUST write directly to `/root/.copilot` and `/root/.gemini` mapped volumes (under `data/copilot` and `data/antigravity`) to avoid logging out when restarting containers.
+|   Layer   | Structural Unit                       | Context Router           | Documentation                                                                    | Responsibility                                                    |
+| :-------: | :------------------------------------ | :----------------------- | :------------------------------------------------------------------------------- | :---------------------------------------------------------------- |
+|  **L3**   | **Agents Root (`@elo-tools/agents`)** | [AGENTS.md](./AGENTS.md) | [README.md](./README.md)                                                         | Containerized agent architecture, mounts, and OAuth flows.        |
+| **Infra** | **Docker Compose**                    | _(package scope)_        | [infrastructure/docker/compose.yaml](./infrastructure/docker/compose.yaml)       | Orchestration for `antigravity` and `copilot` services.           |
+| **Infra** | **Environment Template**              | _(package scope)_        | [infrastructure/docker/.env.example](./infrastructure/docker/.env.example)       | Baseline environment variable contract for agent containers.      |
+| **Infra** | **MCP Client Config**                 | _(package scope)_        | [infrastructure/config/mcp.config.json](./infrastructure/config/mcp.config.json) | Shared MCP endpoint mapping mounted into agent containers.        |
+|  **Svc**  | **Antigravity Dockerfile**            | _(package scope)_        | [services/antigravity/Dockerfile](./services/antigravity/Dockerfile)             | Image definition baking Google Antigravity CLI and dependencies.  |
+|  **Svc**  | **Copilot Dockerfile**                | _(package scope)_        | [services/copilot/Dockerfile](./services/copilot/Dockerfile)                     | Image definition baking Node 22, pnpm 11, and GitHub Copilot CLI. |
 
----
+## Operational & Security Guardrails
 
-## Scoped Commands
+- **Docker-out-of-Docker (DooD)**: `/var/run/docker.sock` is mounted inside containers; verify all Docker commands target intended host resources safely.
+- **Mount Path Parity**: Keep host and container workspace mappings aligned to avoid broken file-link resolution during builds.
+- **Session Hygiene**: Never commit `data/` session caches or OAuth credentials to Git.
 
-Run these scripts from the monorepo root:
+## Required Skills
 
-- `pnpm agents:up`: Builds and starts the containerized AI terminals.
-- `pnpm agents:down`: Stops the agent session containers.
-- `pnpm agents:reset`: Wipes authorization caches and recreates containers.
-- `pnpm antigravity:up` / `pnpm antigravity:down` / `pnpm antigravity:reset`: Manages the Antigravity container specifically.
-- `pnpm copilot:up` / `pnpm copilot:down` / `pnpm copilot:reset`: Manages the Copilot container specifically.
-- `pnpm antigravity:auth` / `pnpm copilot:auth`: Authenticates the respective agent inside its container.
+- `router-architect`
+- `infisical-vault-operator`
+- `github-flow-operator`

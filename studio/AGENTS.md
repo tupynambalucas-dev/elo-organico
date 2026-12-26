@@ -1,50 +1,46 @@
 <context-hierarchy>
   <parent src="../AGENTS.md" type="global-rules" />
-  <system-instruction>
-    AGENT: You are operating in studio. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Workspace Context: Studio Workspace
+# Studio Bounded Context Agent Context Router
 
-This file defines the domain rules, local stack services, and directory structure for the **Studio Bounded Context** (`studio/`).
+Subsystem context router (Layer 2) for the **Studio Bounded Context** (`studio/`), centralizing brand visual identity tokens, SVG icon wrappers, Cloudflare R2 asset synchronization, and self-hosted Penpot collaborative design services.
 
----
+## Verification Commands (Commands-First)
 
-## Studio Navigation
+```bash
+pnpm studio:typecheck
+pnpm studio:lint
+pnpm studio:bucket
+```
 
-Before editing or analyzing design files or brand tokens, read the local rules for the specific workspace:
+## Architectural Boundaries & Ubiquitous Language
 
-- **Design Assets**: [assets/AGENTS.md](./assets/AGENTS.md) — Brand design tokens, SVG icon wrappers, and vector assets.
-- **Penpot Collaborative Design**: [penpot/AGENTS.md](./penpot/AGENTS.md) — Self-hosted Penpot setup, S3 bucket mappings, PostgreSQL, and Penpot AI assistant (aide).
-- **Cloudflare R2 Storage Sync**: `bucket/AGENTS.md` — Dynamic synchronization engine for design assets, vectors, and web-ready vectors with Cloudflare R2 bucket.
-- **Workspace Documentation**: Refer to the studio documentation in `docs-ecosystem: projects/elo-organico` (docs/workspaces/studio/overview.mdx).
-- **Workspace Roadmap**: Refer to the studio roadmap in `docs/roadmap/04-studio.md`.
+- **Design Token SSOT**: Canonical color variables, typography mappings, and React SVG icon wrappers reside in `studio/assets/` and are consumed by both `instance/` and `portal/`.
+- **Bidirectional R2 Asset Sync**: `@elo-studio/assets` synchronizes web-ready assets, 3D vectors, and raw source archives with Cloudflare R2 via `assets-manifest.json`.
+- **Self-Hosted Collaborative Design**: `@elo-studio/penpot` orchestrates the self-hosted Penpot stack (PostgreSQL, Redis, S3 storage, and Penpot AI assistant `aide`) on host port `9005`.
 
----
+## Bounded Context Navigation
 
-## Workspace Architecture
+| Layer  | Structural Unit                          | Context Router                         | Documentation                          | Responsibility                                                      |
+| :----: | :--------------------------------------- | :------------------------------------- | :------------------------------------- | :------------------------------------------------------------------ |
+| **L2** | **Studio Root (`studio/`)**              | [AGENTS.md](./AGENTS.md)               | [README.md](./README.md)               | Brand identity hub, token governance, and Penpot/R2 operations.     |
+| **L3** | **Studio Assets (`@elo-studio/assets`)** | [assets/AGENTS.md](./assets/AGENTS.md) | [assets/README.md](./assets/README.md) | Design tokens, SVG icons, and Cloudflare R2 asset synchronizer CLI. |
+| **L3** | **Studio Penpot (`@elo-studio/penpot`)** | [penpot/AGENTS.md](./penpot/AGENTS.md) | [penpot/README.md](./penpot/README.md) | Self-hosted Penpot Docker Compose stack and AI assistant (`aide`).  |
 
-The Studio workspace centralizes brand visual assets, CSS design tokens, and SVG icon wrappers:
+## Operational & Security Guardrails
 
-- **`src/tokens/`**: Canonical design token definitions (color variables, typography mappings) consumed by both Instance and Portal clients.
-- **`src/icons/`**: Scoped React SVG wrapper components generated from raw vectors.
-- **`assets/sources/`**: Raw vector archives (Penpot templates, Adobe Illustrator/Photoshop files).
+- **Token Invariance**: Maintain all brand CSS color variables in `studio/`; never define hardcoded hex values inside application CSS Modules.
+- **No Binary Bloat in Git**: Never commit heavy binary design backups (`.penpot`, `.ai`, `.psd`) to Git; synchronize raw archives through the R2 bucket CLI instead.
+- **Secret Hygiene**: Keep Cloudflare R2 keys and Penpot database/S3 credentials in untracked local `.env*` files or Infisical.
 
----
+## Architectural Plans & Dual-Storage Matrix
 
-## Studio Guardrails
+- Store `pt-BR` plans under `../.agents/plans/{pending,backlog,completed,superseded}/<slug>/` and mirror identically in `<appDataDir>/brain/<conversation-id>/<slug>/`.
 
-1. **Token Invariance**: Brand CSS color tokens and variables MUST be maintained in this workspace and exported. AI agents MUST NEVER define hardcoded hex values in local application CSS modules.
-2. **Asset Organization**: AI agents MUST NEVER commit heavy binary design backups to git branches. Keep source design vectors in `assets/sources/` and load final web-ready SVGs into `src/icons/`.
+## Required Skills
 
----
-
-## Scoped Commands
-
-Run these scripts from the monorepo root to manage the design stack:
-
-- `pnpm penpot:up`: Launches the Penpot collaborative design services at `http://localhost:9005`.
-- `pnpm penpot:down`: Stops the Penpot services.
-- `pnpm penpot:aide:up`: Starts the Penpot AI assistant (aide) interface.
-- `pnpm penpot:aide:down`: Stops the Penpot AI assistant.
+- `router-architect`
+- `readme-architect`
+- `infisical-vault-operator`
+- `github-flow-operator`

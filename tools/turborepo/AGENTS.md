@@ -1,37 +1,41 @@
 <context-hierarchy>
   <parent src="../../AGENTS.md" type="global-rules" />
   <parent src="../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in tools/turborepo. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Local Context: Turborepo Infrastructure
+# Turborepo Remote Cache Agent Context Router (`@elo-tools/turborepo`)
 
-This workspace ([tools/turborepo/](./)) implements the containerized infrastructure for Turborepo's Remote Cache.
+Package context router (Layer 3) for `@elo-tools/turborepo`, orchestrating the self-hosted `ducktors/turborepo-remote-cache` Docker service for monorepo build artifact caching.
 
----
+## Verification Commands (Commands-First)
 
-## Local Architecture & Directory Map
+```bash
+pnpm --filter @elo-tools/turborepo cache:up
+pnpm --filter @elo-tools/turborepo cache:logs
+pnpm --filter @elo-tools/turborepo cache:down
+```
 
-- **[services/cache/](./services/cache/)**: Containerized Turborepo Remote Cache server Dockerfile.
-- **[architecture/docker/compose.yaml](./architecture/docker/compose.yaml)**: Docker Compose orchestration defining volumes and service configurations for the remote cache.
-- **[architecture/docker/.env](./architecture/docker/.env)**: Environment configuration file defining `TURBO_TOKEN` and port mappings.
+## Architectural Boundaries & Ubiquitous Language
 
----
+- **Infrastructure-Only Package**: Contains solely Docker orchestration and cache server containerization; contains zero application code.
+- **Local Filesystem Volume Storage**: Stores Turborepo build artifacts in the persistent Docker volume `turbo-cache-data` rather than requiring external S3 buckets during local development.
+- **Custom Image Extension Point**: `services/cache/Dockerfile` provides a clean extension point for custom cache server configurations.
 
-## Turborepo Guardrails
+## Navigation Table
 
-1. **Isolation**: This folder only contains the infrastructure definition for the remote cache. It does not contain application code.
-2. **Persistent Storage**: Always ensure that Docker volumes (`turbo-cache-data`) are correctly mapped in the `compose.yaml` to prevent cache loss on container restart.
-3. **Secrets Handling**: Tokens (`TURBO_TOKEN`) should be securely provided through `.env` files and environment variables, avoiding hardcoding in the Dockerfile.
+|   Layer   | Structural Unit                             | Context Router           | Documentation                                                          | Responsibility                                                         |
+| :-------: | :------------------------------------------ | :----------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------------- |
+|  **L3**   | **Turborepo Root (`@elo-tools/turborepo`)** | [AGENTS.md](./AGENTS.md) | [README.md](./README.md)                                               | Remote cache architecture, environment variables, and lifecycle guide. |
+| **Infra** | **Docker Compose**                          | _(package scope)_        | [architecture/docker/compose.yaml](./architecture/docker/compose.yaml) | Container definition, port mappings, and `turbo-cache-data` volume.    |
+|  **Svc**  | **Cache Service**                           | _(package scope)_        | [services/cache/](./services/cache/)                                   | Self-hosted Turborepo Remote Cache Dockerfile.                         |
 
----
+## Operational & Security Guardrails
 
-## Scoped Commands
+- **Persistent Volume Binding**: Always preserve the `turbo-cache-data` Docker volume mapping in `compose.yaml` to avoid losing cached build artifacts on restart.
+- **Secret Hygiene**: Provide `TURBO_TOKEN` and `TURBO_TEAM` strictly through untracked `.env` files or Infisical; never hardcode tokens in Dockerfiles or Compose files.
 
-Run these scripts from the monorepo root:
+## Required Skills
 
-- `pnpm turbo:cache:up`: Boots the Turborepo remote cache container in the background.
-- `pnpm turbo:cache:down`: Stops the Turborepo remote cache container.
-- `pnpm turbo:cache:logs`: Views the live logs from the Turborepo remote cache container.
+- `router-architect`
+- `infisical-vault-operator`
+- `github-flow-operator`

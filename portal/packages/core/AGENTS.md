@@ -1,30 +1,41 @@
 <context-hierarchy>
   <parent src="../../../AGENTS.md" type="global-rules" />
   <parent src="../../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in portal/packages/core. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Local Guardrails: Portal Core Library
+# Portal Core Library Agent Context Router (`@elo-portal/core`)
 
-This file defines the strict architectural rules for the `@elo-portal/core` library.
+Package context router (Layer 3) for `@elo-portal/core`, the Single Source of Truth (SSOT) for Zod schemas, SaaS DTOs, and pure domain types shared across the Portal bounded context.
 
 ## Verification Commands (Commands-First)
 
 ```bash
 pnpm --filter @elo-portal/core typecheck
+pnpm --filter @elo-portal/core lint
 pnpm --filter @elo-portal/core build
 ```
 
----
+## Architectural Boundaries & Ubiquitous Language
 
-## Bounded Context Integrity
+- **Framework-Agnostic SSOT**: Strictly limited to Zod schemas, TypeScript types, and pure domain logic. Never import Fastify, React, Mongoose, or infrastructure libraries.
+- **Schema-First Type Derivation**: Always declare Zod schemas first and export derived TypeScript types via `z.infer<typeof ...Schema>`.
+- **Single Barrel Entrypoint**: Export all public schemas and types from `src/index.ts`.
 
-1. **Absolute Isolation**: You MUST NEVER import from `@elo-instance/core` or any `instance/` path.
-2. **Framework Agnostic**: You MUST NEVER import Fastify, React, Mongoose, or any infrastructure-specific libraries. The `core` library is strictly for Zod schemas, TypeScript types, and domain pure logic.
+## Navigation Table
 
-## Type Generation Standards
+|  Layer  | Structural Unit                       | Context Router           | Documentation                  | Responsibility                                                 |
+| :-----: | :------------------------------------ | :----------------------- | :----------------------------- | :------------------------------------------------------------- |
+| **L3**  | **Package Root (`@elo-portal/core`)** | [AGENTS.md](./AGENTS.md) | [README.md](./README.md)       | Package contract governance, build scripts, and usage guide.   |
+| **Pkg** | **Package Manifest**                  | _(package scope)_        | [package.json](./package.json) | Workspace dependencies, exports, and TypeScript build scripts. |
 
-- ALWAYS declare Zod schemas first, then use `z.infer` to export the matching TypeScript types.
-- Export all schemas and types from the main entrypoint (`src/index.ts`).
+## Operational & Security Guardrails
+
+- **Absolute Context Isolation**: Never import from `@elo-instance/core` or any `instance/` path.
+- **Separated Type Imports**: Downstream consumers MUST import types via `import type` separate from runtime schema imports.
+- **Catalog Discipline**: Maintain dependency versions through `pnpm-workspace.yaml` catalogs.
+
+## Required Skills
+
+- `router-architect`
+- `tsconfig-project-refs`
+- `github-flow-operator`

@@ -1,65 +1,51 @@
 <context-hierarchy>
   <parent src="../AGENTS.md" type="global-rules" />
-  <system-instruction>
-    AGENT: You are operating in instance. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Bounded Context Context: Instance (Community Stack)
+# Instance Bounded Context Agent Context Router
 
-This file defines the domain rules, local stack services, and workspace structure for the community-specific **Instance Bounded Context** (`instance/`).
+Subsystem context router (Layer 2) for the community-specific **Instance Bounded Context** (`instance/`), encompassing the Community Shop, local Administration Panel, Fastify REST API, and shared domain contracts.
 
----
+## Verification Commands (Commands-First)
+
+```bash
+pnpm instance:typecheck
+pnpm instance:lint
+pnpm instance:build
+pnpm instance:dev
+```
+
+## Architectural Boundaries & Ubiquitous Language
+
+- **Single-Instance Mastery**: Manages community-level operations ("Community Shop", sharing cycles, product catalog ingestion, and local admin workflows) with strict domain isolation.
+- **Dependency Direction**: `@elo-instance/web` and `@elo-instance/api` depend on `@elo-instance/core` as the Single Source of Truth (SSOT) for Zod schemas and TypeScript contracts.
+- **Canonical Database**: Mongoose connection parsing dynamically overrides the target database name to `elodb` across development, staging, and production.
+- **Integrated Seeding (`SeedPlugin`)**: Idempotent admin user creation runs inside the Fastify `onReady` lifecycle; local Docker Compose scripts only initialize the MongoDB `rs0` replica set.
+- **State & Action Segregation**: Client Zustand stores strictly separate state properties from action methods and expose atomic selector hooks.
 
 ## Bounded Context Navigation
 
-Before editing or analyzing code in this context, read the local rules for the specific workspace:
+| Layer  | Structural Unit                          | Context Router                                       | Documentation                                        | Responsibility                                                            |
+| :----: | :--------------------------------------- | :--------------------------------------------------- | :--------------------------------------------------- | :------------------------------------------------------------------------ |
+| **L2** | **Instance Root (`instance/`)**          | [AGENTS.md](./AGENTS.md)                             | [README.md](./README.md)                             | Community stack orchestration and local Docker Compose lifecycle.         |
+| **L3** | **Instance Core (`@elo-instance/core`)** | [packages/core/AGENTS.md](./packages/core/AGENTS.md) | [packages/core/README.md](./packages/core/README.md) | Shared Zod schemas, DTOs, and platform-agnostic domain types.             |
+| **L3** | **Instance API (`@elo-instance/api`)**   | [services/api/AGENTS.md](./services/api/AGENTS.md)   | [services/api/README.md](./services/api/README.md)   | Fastify 5 REST routes, Mongoose models, repositories, and BullMQ workers. |
+| **L3** | **Instance Web (`@elo-instance/web`)**   | [services/web/AGENTS.md](./services/web/AGENTS.md)   | [services/web/README.md](./services/web/README.md)   | React 19 SPA, Zustand stores, and fluid CSS Module styling.               |
 
-- **Core Library**: [packages/core/AGENTS.md](./packages/core/AGENTS.md) — Shared types, Zod schemas, and data validation rules.
-- **REST API**: [services/api/AGENTS.md](./services/api/AGENTS.md) — Fastify 5 route definitions, Mongoose models, and Mapped Repository logic.
-- **Web Client**: [services/web/AGENTS.md](./services/web/AGENTS.md) — React 19 visual client, Zustand state stores, and fluid CSS styling.
-- **Workspace Documentation**: Refer to the community shop documentation in `docs-ecosystem: projects/elo-organico` (docs/workspaces/instance/overview.mdx).
-- **Workspace Roadmap**: Refer to the community shop roadmap in `docs/roadmap/02-instance.md`.
+## Operational & Security Guardrails
 
----
+- **No Cross-Context Imports**: Never import modules, constants, schemas, or helpers from `portal/` or `@elo-portal/*`.
+- **Catalog Integrity**: Declare all dependencies via workspace catalogs (`catalog:web-stack`, `catalog:api-stack`, `catalog:shared-stack`) defined in `pnpm-workspace.yaml`.
+- **Local Stack Lifecycle**: Use root commands (`pnpm instance:up`, `pnpm instance:down`, `pnpm instance:reset`, `pnpm instance:staging`, `pnpm instance:prod`) to manage Docker Compose services cleanly.
 
-## Bounded Context Architecture
+## Architectural Plans & Dual-Storage Matrix
 
-The Instance context manages all community-level operations (the "Community Shop"). It is architected for strict domain isolation and scalability.
+- Store `pt-BR` plans under `../.agents/plans/{pending,backlog,completed,superseded}/<slug>/` and mirror identically in `<appDataDir>/brain/<conversation-id>/<slug>/`.
 
-```mermaid
-graph TD
-    subgraph Instance_Context
-        Web["@elo-instance/web (Vite/React)"]
-        API["@elo-instance/api (Fastify 5)"]
-        Core["@elo-instance/core (Zod library)"]
-    end
-    Web --> Core
-    API --> Core
-```
+## Required Skills
 
-- **Canonical Database**: The database connection parses Mongoose connection strings and dynamically overrides the database name to **`elodb`** in all environments (development, staging, and production).
-- **Integrated Seeding (`SeedPlugin`)**: The initial admin user creation is natively integrated into the Fastify server lifecycle as an idempotent onReady plugin. Local compose scripts only initialize the replica set.
-- **State & Action Segregation**: State management in the client strictly separates properties from actions in Zustand stores, exporting atomic selectors.
-
----
-
-## Context Isolation Guardrails
-
-1. **No Cross-Context Imports**: You MUST NEVER import modules, constants, validation schemas, or helper functions from the `portal/` directory. All shared utilities or assets must be locally duplicated or centralized in global tooling workspaces if permitted.
-2. **Catalog Integrity**: All dependencies must declare versions using workspace catalogs (`catalog:web-stack`, `catalog:api-stack`, `catalog:shared-stack`, etc.) defined in `pnpm-workspace.yaml`.
-
----
-
-## Local Lifecycle Commands
-
-Run these commands from the monorepo root to manage the community stack:
-
-- `pnpm instance:dev`: Boots the local compose databases (MongoDB rs0 + Redis), builds `@elo-instance/core`, and runs `@elo-instance/api` and `@elo-instance/web` concurrently on the host.
-- `pnpm instance:up`: Boots only the MongoDB replica set (`elo-instance-db-dev`) and Redis (`elo-instance-redis-dev`) containers.
-- `pnpm instance:down`: Stops local Docker containers and releases localhost ports 3000 and 5173.
-- `pnpm instance:reset`: Clears local database volumes and rebuilds developer infrastructure containers.
-- `pnpm instance:prod`: Builds and launches the production stack (API + Web/Nginx + Redis) using `.env.prod`.
-- `pnpm instance:prod:down`: Stops and tears down the production stack.
-- `pnpm instance:staging`: Builds and launches the staging stack using `.env.staging`.
-- `pnpm instance:staging:down`: Stops and tears down the staging stack.
+- `router-architect`
+- `pnpm-workspace-architect`
+- `readme-architect`
+- `github-flow-operator`
+- `infisical-vault-operator`

@@ -1,79 +1,57 @@
-<context-hierarchy>
-  <parent src="../../AGENTS.md" type="meta-repository" />
-  <system-instruction>
-    AGENT: You are operating in the sovereign elo-organico commercial monorepo of tupynambalucas-dev. If you have not read ../../AGENTS.md in this session, read it for global ecosystem constraints.
-  </system-instruction>
-</context-hierarchy>
+# Elo Organico Platform Agent Context Router
 
-# Elo Orgânico Platform Agent Context
-
-This document serves as the root context router (Layer 1) for AI agents operating within
+Root context router (Layer 1) for AI agents operating within the `tupynambalucas-dev/elo-organico` commercial monorepo for organic food sharing cycles, community marketplace logistics, and multi-tenant SaaS orchestration.
 
 ## Verification Commands (Commands-First)
 
 ```bash
-pnpm --filter @devtupynambalucas/elo-organico typecheck
-pnpm --filter @devtupynambalucas/elo-organico build
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm format:check
 ```
 
-the `tupynambalucas-dev/elo-organico` commercial software monorepo.
+## Architectural Boundaries & Ubiquitous Language
 
-## Architectural Boundaries
-
-- **Ecosystem Taxonomy**: Organic food distribution management, community marketplace cycles, and tenant SaaS portal.
-- **Monorepo Engine**: Turborepo with strict pnpm catalogs (`catalogMode: 'strict'`).
+- **Monorepo Engine**: Turborepo with strict pnpm catalogs (`catalogMode: 'strict'` in `pnpm-workspace.yaml`).
 - **Domain Separation**:
-  - `instance/`: Community Shop operations, React SPA, Fastify API, BullMQ cycle worker, and MongoDB persistence.
-  - `portal/`: Multi-tenant SaaS orchestration, platform landing page, global tenant gateway foundation.
-  - `studio/`: Brand design tokens, SVG icon library, self-hosted Penpot services, and 3D assets.
-  - `tools/`: Local MCP server adapters, Docker tooling, containerized agent runtime environments.
-  - `docs/`: Docusaurus technical documentation portal (Handbook, Architecture, and Roadmaps).
-  - `shared/`: Common tooling, ESLint configs, Prettier presets, and Lefthook git validation hooks.
+  - `instance/`: Single-instance Community Shop (React 19 SPA, Fastify 5 API, BullMQ workers, MongoDB `elodb`).
+  - `portal/`: Multi-tenant SaaS orchestration hub, platform landing page, and global tenant gateway.
+  - `studio/`: Brand design tokens, SVG icon wrappers, self-hosted Penpot services, and Cloudflare R2 asset sync.
+  - `tools/`: Containerized MCP gateway, Docker-out-of-Docker AI agent terminals, GitHub tooling, and Turborepo Remote Cache.
+  - `shared/`: Shared ESLint, Prettier, TypeScript, and Lefthook configuration presets.
+- **Strict Context Isolation**: Never import modules, schemas, or types across `instance/` and `portal/`.
 
-## Workspace Navigation
+## Bounded Context Navigation
 
-- [README.md](./README.md): Primary platform documentation and operational runbook.
-- [instance/README.md](./instance/README.md): Community instance application architecture.
-- [instance/AGENTS.md](./instance/AGENTS.md): Local context router for community instance.
-- [portal/README.md](./portal/README.md): SaaS platform portal architecture.
-- [portal/AGENTS.md](./portal/AGENTS.md): Local context router for SaaS platform portal.
-- [studio/README.md](./studio/README.md): Design tokens, SVG assets, and Penpot setup.
-- [studio/AGENTS.md](./studio/AGENTS.md): Local context router for creative studio.
-- [tools/README.md](./tools/README.md): MCP gateway and containerized agent tooling.
-- [tools/AGENTS.md](./tools/AGENTS.md): Local context router for developer automation.
-- `docs-ecosystem: projects/elo-organico` (docs/README.md): Docusaurus engineering knowledge base documentation.
-- [shared/README.md](./shared/README.md): Shared configuration presets and Git validation hooks.
+| Layer  | Structural Unit                      | Context Router                             | Documentation                              | Responsibility                                                                |
+| :----: | :----------------------------------- | :----------------------------------------- | :----------------------------------------- | :---------------------------------------------------------------------------- |
+| **L1** | **Platform Root (`.`)**              | [AGENTS.md](./AGENTS.md)                   | [README.md](./README.md)                   | Monorepo root orchestration, catalogs, and pipeline scripts.                  |
+| **L2** | **Community Instance (`instance/`)** | [instance/AGENTS.md](./instance/AGENTS.md) | [instance/README.md](./instance/README.md) | Single-instance community shop, admin panel, Fastify API, and core contracts. |
+| **L2** | **Platform Portal (`portal/`)**      | [portal/AGENTS.md](./portal/AGENTS.md)     | [portal/README.md](./portal/README.md)     | Multi-tenant SaaS hub, centralized billing, and tenant orchestration.         |
+| **L2** | **Studio (`studio/`)**               | [studio/AGENTS.md](./studio/AGENTS.md)     | [studio/README.md](./studio/README.md)     | Brand design tokens, R2 asset synchronizer, and self-hosted Penpot.           |
+| **L2** | **Tools (`tools/`)**                 | [tools/AGENTS.md](./tools/AGENTS.md)       | [tools/README.md](./tools/README.md)       | MCP gateway, containerized agent shells, GitHub tooling, and Turbo cache.     |
+| **L2** | **Shared Tooling (`shared/`)**       | _(inherits root)_                          | [shared/README.md](./shared/README.md)     | Shared linter, formatter, and Git hook presets.                               |
 
-## Governance Standards
+## Operational & Security Guardrails
 
-- **Branching Model**: Single-Branch GitHub Flow on `main`. Short-lived branches MUST use Conventional Commit prefixes (`feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `ci/`, `perf/`, `test/`, `build/`, `style/`, `revert/`, `hotfix/`).
-- **Cryptographic Signature**: All Git commits and annotated tags MUST be signed with SSH (`git commit -S -m "..."`).
-- **Conventional Commits**: All commit messages must follow `<type>[optional (<scope>)][!]: <description>` (`<= 72` chars target, `<= 100` chars maximum).
-- **Zero-Emoji Policy**: Emojis are strictly forbidden across all code, PRs, comments, documentation, and agent interactions.
-- **Secret Hygiene**: Never commit plaintext tokens. Sourced via Infisical (`infisical run -- ...`) or local `.env` files.
-- **Language Policy**: Code, comments, commit messages, and documentation must be written strictly in en-US.
+- **Global Invariants**: SSH-signed Conventional Commits (`git commit -S`), Single-Branch GitHub Flow on `main`, Zero-Emoji policy, and `en-US` for code and committed docs.
+- **Secret Hygiene**: Never commit plaintext tokens, `.env*`, or `.dev.vars` files. Resolve runtime secrets via Infisical (`infisical run -- ...`) or untracked local `.env*` files derived from `*.example` templates.
+- **Catalog Discipline**: Declare dependency versions via workspace catalogs in `pnpm-workspace.yaml` rather than hardcoded semver strings.
 
-## Architectural Plans & Artifact Dual-Storage Standard
+## Architectural Plans & Dual-Storage Matrix
 
-Architectural blueprints, technical analyses, and master plans follow strict enterprise storage standards:
-
-- **Storage Location**: Blueprints, analyses, and reports reside in `<target-repo>/.agents/plans/<artifact-slug>/` (or `<target-repo>/.agents/plans/<artifact-slug>.md`) within the respective repository for which the artifact is created. Creating a `plans/` directory at the root of any repository is strictly prohibited.
-- **Topologies**: Topology 1 (Single-File Artifact) for atomic refactors, analyses, and reports; Topology 2 (Multi-Artifact Suite) for multi-domain frameworks with master `README.md` and numbered domain documents.
-- **Dual-Storage Invariant**: Whenever an agent creates an architectural plan, analysis, or report artifact in the Antigravity conversation directory (`<appDataDir>/brain/<conversation-id>/`), an identical synchronized copy MUST ALWAYS be mirrored in `<target-repo>/.agents/plans/<artifact-slug>/` (or `<target-repo>/.agents/plans/<artifact-slug>.md`).
-- **Ignore & Index Triad**: All repositories ignore `.agents/plans/` in `.gitignore`, while explicitly un-ignoring it in `.ignore` and `.rgignore` (`!.agents/plans/`, `!.agents/plans/**`) and setting `"search.useIgnoreFiles": false` in `.vscode/settings.json` so files can always be attached with `@`.
+- Organize `pt-BR` architectural plans under `.agents/plans/{pending,backlog,completed,superseded}/<slug>/` (never create a root `plans/` folder).
+- Mirror every plan suite identically in `<appDataDir>/brain/<conversation-id>/<slug>/` with `README.md`, numbered modules, `decisions.md`, `manual-actions.md`, `roadmap.md`, and `report.md`.
+- Keep `.agents/plans/` ignored in `.gitignore` and un-ignored in `.ignore` and `.rgignore`.
 
 ## Required Skills
 
-Agents operating within this repository MUST autonomously engage the corresponding domain skills:
-
-- **Atelier Plugin (`@tupynambalucas-dev/plugin-atelier`)**:
-  - **`plan-architect`**: Designing, structuring, authoring, and auditing architectural plans, technical analyses, and governance reports following the dual-storage standard.
-  - **`router-architect`**: Authoring, auditing, or updating hierarchical `AGENTS.md` context routers.
-- **Repository Governance Plugin (`@tupynambalucas-dev/plugin-repo`)**:
-  - **`pnpm-workspace-architect`**: Maintaining monorepo configurations, pnpm catalogs, package scopes, and Turborepo pipelines.
-  - **`readme-architect` & `readme-auditor`**: Authoring or auditing `README.md` files and preserving recursive navigation.
-  - **`community-health-architect`**: Auditing and aligning governance and health files.
-- **GitHub Flow Plugin (`@tupynambalucas-dev/plugin-github-flow`)**:
-  - **`github-flow-operator`**: Executing Git branching, SSH-signed Conventional Commits, and PR lifecycle workflows.
-- **Secrets Plugin (`@tupynambalucas-dev/plugin-secrets`)**:
-  - **`infisical-vault-operator`**: Managing secrets, environment variables, and Machine Identity tokens.
+- `plan-architect`
+- `router-architect`
+- `pnpm-workspace-architect`
+- `readme-architect`
+- `readme-auditor`
+- `community-health-architect`
+- `github-flow-operator`
+- `infisical-vault-operator`

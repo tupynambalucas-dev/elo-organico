@@ -1,31 +1,41 @@
 <context-hierarchy>
   <parent src="../../../AGENTS.md" type="global-rules" />
   <parent src="../../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in portal/services/api. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Local Guardrails: Portal REST API
+# Portal REST API Agent Context Router (`@elo-portal/api`)
 
-This file dictates the rules for modifying the `@elo-portal/api` backend service.
+Package context router (Layer 3) for `@elo-portal/api`, the Fastify 5 backend service orchestrating multi-tenant SaaS operations, centralized billing, and global routing.
 
 ## Verification Commands (Commands-First)
 
 ```bash
 pnpm --filter @elo-portal/api typecheck
+pnpm --filter @elo-portal/api lint
 pnpm --filter @elo-portal/api build
 ```
 
----
+## Architectural Boundaries & Ubiquitous Language
 
-## Architectural Rules
+- **Strict Core Dependency**: Import all domain schemas, input validation DTOs, and response types from `@elo-portal/core`. Never define standalone Zod schemas inside the API package.
+- **Repository Pattern**: Encapsulate all Mongoose database interactions inside Repository classes; controllers MUST never invoke Mongoose models directly.
+- **Typed Fastify Routes**: Type every route handler using Fastify's `ZodTypeProvider` and BullMQ for background orchestration jobs.
 
-1. **Strict Core Dependency**: All domain schemas, input validation (DTOs), and types MUST be imported from `@elo-portal/core`. You MUST NEVER define standalone Zod schemas in the API directory.
-2. **Context Isolation**: You MUST NEVER import from `instance/` or `@elo-instance/core`.
-3. **Repository Pattern**: All database interactions (Mongoose) must be encapsulated within a Repository class. Controllers must not invoke Mongoose models directly.
+## Navigation Table
 
-## Workflow Rules
+|  Layer  | Structural Unit                  | Context Router           | Documentation                  | Responsibility                                        |
+| :-----: | :------------------------------- | :----------------------- | :----------------------------- | :---------------------------------------------------- |
+| **L3**  | **API Root (`@elo-portal/api`)** | [AGENTS.md](./AGENTS.md) | [README.md](./README.md)       | Fastify 5 platform API overview, setup, and scripts.  |
+| **Pkg** | **Package Manifest**             | _(package scope)_        | [package.json](./package.json) | Workspace dependencies and service lifecycle scripts. |
 
-- ALWAYS type route handlers using Fastify's `ZodTypeProvider`.
-- All asynchronous functions must be properly awaited.
+## Operational & Security Guardrails
+
+- **Context Isolation**: Never import from `instance/` or `@elo-instance/core`.
+- **Async Discipline**: Every asynchronous call MUST be properly awaited; avoid floating promises.
+- **Secret Hygiene**: Never commit plaintext credentials or `.env*` files; resolve runtime secrets via Infisical or untracked local templates.
+
+## Required Skills
+
+- `router-architect`
+- `infisical-vault-operator`
+- `github-flow-operator`

@@ -1,39 +1,44 @@
 <context-hierarchy>
   <parent src="../../AGENTS.md" type="global-rules" />
   <parent src="../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in tools/mcp. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Local Context: MCP Ecosystem
+# Model Context Protocol Ecosystem Agent Context Router (`@elo-tools/mcp`)
 
-This workspace ([tools/mcp/](./)) implements the Server-Sent Events (SSE) adapters and Model Context Protocol (MCP) gateways.
+Package context router (Layer 3) for `@elo-tools/mcp`, implementing the Fastify v5 unified MCP proxy gateway and Server-Sent Events (SSE) adapters for downstream developer tools.
 
----
+## Verification Commands (Commands-First)
 
-## Local Architecture & Directory Map
+```bash
+pnpm --filter @elo-tools/mcp mcp:up
+pnpm --filter @elo-tools/mcp mcp:down
+pnpm --filter @elo-tools/mcp mcp:reset
+```
 
-- **[gateway/](./gateway)**: Orchestration proxy ([server.ts](./gateway/server.ts)) mapping client connections to downstream tools.
-- **[services/](./services)**: Containerized Model Context Protocol (MCP) servers (GitHub, Playwright Browser, Context7, Docker Hub) and their shared SSE adapter ([sse-adapter.ts](./services/common/sse-adapter.ts)).
-- **[infrastructure/docker/compose.yaml](./infrastructure/docker/compose.yaml)**: Docker Compose orchestration defining internal networks, volumes, and service constraints.
-- **[infrastructure/docker/.env.example](./infrastructure/docker/.env.example)**: Environment template file.
+## Architectural Boundaries & Ubiquitous Language
 
----
+- **Unified Proxy Gateway**: `gateway/server.ts` exposes port `3005` on the host, handles CORS preflight, and proxies path prefixes (`/github`, `/context7`, `/browser`, `/dockerhub`, `/firecrawl`) via `@fastify/http-proxy`.
+- **Downstream SSE Adapters**: `services/common/sse-adapter.ts` wraps stdio CLI binaries into Fastify v5 SSE endpoints and injects per-service `instructions.md` context during the `InitializeResult` handshake.
+- **Isolated Bridge Network**: Downstream adapters communicate exclusively over `elo-mcp-net`; only gateway port `3005` is exposed to the host.
 
-## MCP Guardrails
+## Navigation Table
 
-1. **Fastify 5 SSE Routing**: Custom adapters must leverage native Fastify v5 hooks for connection handling, keeping request times low.
-2. **Schema Contracts**: All exposed tools and prompts MUST declare explicit input schemas (using JSON Schema formats) to prevent LLM tool execution errors.
-3. **Connection Lifecycle**: Implement clean reconnection logic and timeout hooks on SSE events to prevent orphaned terminal subprocesses on client drop.
-4. **Secrets Handling**: API keys, credentials, and OAuth tokens for external tools (GitHub token, Turnstile secrets) must be injected strictly from local environment variables, never hardcoded or logged.
+|   Layer   | Structural Unit                 | Context Router           | Documentation                                                              | Responsibility                                                         |
+| :-------: | :------------------------------ | :----------------------- | :------------------------------------------------------------------------- | :--------------------------------------------------------------------- |
+|  **L3**   | **MCP Root (`@elo-tools/mcp`)** | [AGENTS.md](./AGENTS.md) | [README.md](./README.md)                                                   | Gateway topology, client config mapping, and setup guide.              |
+|  **Src**  | **Proxy Gateway**               | _(package scope)_        | [gateway/server.ts](./gateway/server.ts)                                   | Fastify v5 proxy routing client SSE connections to adapters.           |
+|  **Src**  | **Shared SSE Adapter**          | _(package scope)_        | [services/common/sse-adapter.ts](./services/common/sse-adapter.ts)         | Reusable stdio-to-SSE bridge and handshake context injector.           |
+|  **Svc**  | **Downstream Servers**          | _(package scope)_        | [services/](./services/)                                                   | Per-server Dockerfiles, `.env.*.example` files, and `instructions.md`. |
+| **Infra** | **Docker Compose**              | _(package scope)_        | [infrastructure/docker/compose.yaml](./infrastructure/docker/compose.yaml) | Compose network (`elo-mcp-net`), volumes, and container definitions.   |
 
----
+## Operational & Security Guardrails
 
-## Scoped Commands
+- **Fastify 5 SSE Lifecycle**: Use native Fastify v5 hooks with clean timeout and disconnect handlers to prevent orphaned stdio subprocesses when clients drop.
+- **Explicit Tool Schemas**: Every exposed MCP tool and prompt MUST declare explicit JSON Schema input contracts.
+- **Secret Hygiene**: Inject external API keys (`GITHUB_PERSONAL_ACCESS_TOKEN`, `CONTEXT7_API_KEY`, `HUB_PAT_TOKEN`) strictly from untracked `.env*` files or Infisical; never log or hardcode credentials.
 
-Run these scripts from the monorepo root:
+## Required Skills
 
-- `pnpm mcp:up`: Boots the development MCP Docker containers in the background.
-- `pnpm mcp:down`: Stops the development MCP containers.
-- `pnpm mcp:reset`: Stops, removes volumes, and restarts the environment with fresh builds.
+- `router-architect`
+- `infisical-vault-operator`
+- `github-flow-operator`

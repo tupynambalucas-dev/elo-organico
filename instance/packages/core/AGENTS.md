@@ -1,42 +1,43 @@
 <context-hierarchy>
   <parent src="../../../AGENTS.md" type="global-rules" />
   <parent src="../../AGENTS.md" type="bounded-context-rules" />
-  <system-instruction>
-    AGENT: You are operating in instance/packages/core. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Local Context: Instance Core Package
+# Instance Core Package Agent Context Router (`@elo-instance/core`)
 
-This package (`@elo-instance/core`) is the Single Source of Truth (SSOT) for data contracts, validation schemas, and TypeScript interfaces shared across the community instance stack.
+Package context router (Layer 3) for `@elo-instance/core`, the Single Source of Truth (SSOT) for Zod validation schemas, DTOs, and TypeScript contracts shared across the community instance stack.
 
----
+## Verification Commands (Commands-First)
 
-## Local Architecture & Directory Map
+```bash
+pnpm --filter @elo-instance/core typecheck
+pnpm --filter @elo-instance/core lint
+pnpm --filter @elo-instance/core build
+```
 
-All codebase symbols and schemas in this library are organized under `src/`:
+## Architectural Boundaries & Ubiquitous Language
 
-- **[src/schemas/](./src/schemas/)**: Central Zod schema definitions for requests, responses, and validation rules (e.g. `user.schema.ts`, `product.schema.ts`, `cycle.schema.ts`).
-- **`src/types/`**: TypeScript type definitions and interfaces, both derived from Zod schemas (using `z.infer<typeof schema>`) and declared manually.
-- **[src/index.ts](./src/index.ts)**: Main entry point exporting all public interfaces, schemas, and constants.
+- **Core-First Contract Flow**: Declare all new Zod schemas, request/response DTOs, and domain constants in `@elo-instance/core` before consuming them in `@elo-instance/api` or `@elo-instance/web`.
+- **Platform-Agnostic Library**: Never import database drivers (Mongoose), HTTP servers (Fastify), UI libraries (React), or runtime environment readers into this package.
+- **Schema-Derived Types**: Define Zod schemas first and derive TypeScript types via `z.infer<typeof ...Schema>`.
 
----
+## Navigation Table
 
-## Core Package Guardrails
+|  Layer  | Structural Unit                         | Context Router           | Documentation                  | Responsibility                                                    |
+| :-----: | :-------------------------------------- | :----------------------- | :----------------------------- | :---------------------------------------------------------------- |
+| **L3**  | **Package Root (`@elo-instance/core`)** | [AGENTS.md](./AGENTS.md) | [README.md](./README.md)       | Package manifest, build pipeline, and contract governance.        |
+| **Src** | **Public Entrypoint**                   | _(package scope)_        | [src/index.ts](./src/index.ts) | Exports all public schemas, inferred types, and domain constants. |
+| **Src** | **Validation Schemas**                  | _(package scope)_        | [src/schemas/](./src/schemas/) | Zod schemas for `user`, `product`, `cycle`, and `auth` contracts. |
 
-1. **Schemas Naming**: All Zod validation schemas MUST end with the suffix `Schema` (e.g., `UserDTOSchema`, `RegisterDTOSchema`).
-2. **Core First**: You MUST declare new schemas, parameters, and contract types in this core library before using or referencing them in `@elo-instance/api` or `@elo-instance/web`.
-3. **Strict Return Types**: All exported functions or public APIs in this package must feature explicit return types.
-4. **No Runtime Dependencies**: Never import database drivers, server modules (like Fastify), or environment configuration variables into this package. It must remain a lightweight, platform-agnostic library.
-5. **Separated Type Imports**: When importing types from this package in downstream code, always use the `import type` statement separate from value imports.
+## Operational & Security Guardrails
 
----
+- **Schema Naming Convention**: Every Zod validation schema MUST end with the `Schema` suffix (e.g., `UserDTOSchema`, `RegisterDTOSchema`).
+- **Explicit Return Types**: All exported functions and public APIs MUST declare explicit TypeScript return types.
+- **Separated Type Imports**: Downstream consumers MUST use `import type` separately from value imports.
+- **Context Isolation**: Never import from `portal/` or `@elo-portal/*`.
 
-## Scoped Operations
+## Required Skills
 
-Run these scripts from the package directory or via pnpm filters:
-
-- `pnpm build` (or `pnpm --filter @elo-instance/core build`): Compiles TypeScript source files into `dist/`.
-- `pnpm dev`: Runs compilation in watch mode for development.
-- `pnpm clean`: Deletes build folders and compilation caches.
-- `pnpm typecheck`: Validates TypeScript type-safety in this package.
+- `router-architect`
+- `tsconfig-project-refs`
+- `github-flow-operator`

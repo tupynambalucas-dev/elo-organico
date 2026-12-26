@@ -1,64 +1,51 @@
 <context-hierarchy>
   <parent src="../AGENTS.md" type="global-rules" />
-  <system-instruction>
-    AGENT: You are operating in tools. If you have not read the parent AGENTS.md file(s) in this session, stop now and read them before proceeding. Global and subsystem constraints are mandatory.
-  </system-instruction>
 </context-hierarchy>
 
-# Workspace Context: Tools & Automation
+# Tools & Automation Agent Context Router
 
-This file defines the domain rules, containerized services, and directory structure for the **Tools and AI Agents Workspace** (`tools/`).
+Subsystem context router (Layer 2) for the **Tools Bounded Context** (`tools/`), orchestrating containerized Model Context Protocol (MCP) gateways, Docker-out-of-Docker AI agent shells, GitHub CLI tooling, and the self-hosted Turborepo Remote Cache.
 
----
+## Verification Commands (Commands-First)
 
-## Tools Navigation
+```bash
+pnpm tools:typecheck
+pnpm tools:lint
+pnpm mcp:up
+pnpm agents:up
+```
 
-Before editing or analyzing code in this tools context, read the local rules for the specific sub-stack:
+## Architectural Boundaries & Ubiquitous Language
 
-- **GitHub Automation**: [github/AGENTS.md](./github/AGENTS.md) — Repository synchronization, governance scripts, and automation utilities.
-- **MCP Ecosystem**: [mcp/AGENTS.md](./mcp/AGENTS.md) — Fastify SSE adapters, Model Context Protocol routing, and browser/git wrappers.
-- **AI Agents**: [agents/AGENTS.md](./agents/AGENTS.md) — Docker-out-of-Docker containerized terminals and shell environments.
-- **Turborepo**: [turborepo/AGENTS.md](./turborepo/AGENTS.md) — Self-hosted Remote Cache server.
-- **Workspace Documentation**: Refer to the tools documentation in `docs-ecosystem: projects/elo-organico` (docs/workspaces/tools/overview.mdx).
-- **Workspace Roadmap**: Refer to the tools roadmap in `docs/roadmap/05-tools.md`.
+- **Automation-Only Boundary**: Houses developer infrastructure, containerized CLIs, and MCP transport layers; contains zero business domain logic.
+- **Unified MCP Gateway (`tools/mcp`)**: Fastify v5 proxy routing SSE traffic on port `3005` to isolated downstream CLI adapters over `elo-mcp-net`.
+- **Session Containers (`tools/agents`)**: Long-running Docker services hosting Google Antigravity CLI and GitHub Copilot CLI with persistent host-mounted OAuth caches.
+- **GitHub Tooling (`tools/github`)**: Isolated `gh` and `git` containers plus TypeScript automation under `automation/`.
+- **Remote Build Cache (`tools/turborepo`)**: Self-hosted `ducktors/turborepo-remote-cache` server accelerating local and CI builds.
 
----
+## Bounded Context Navigation
 
-## Workspace Architecture
+| Layer  | Structural Unit                              | Context Router                               | Documentation                                | Responsibility                                                |
+| :----: | :------------------------------------------- | :------------------------------------------- | :------------------------------------------- | :------------------------------------------------------------ |
+| **L2** | **Tools Root (`tools/`)**                    | [AGENTS.md](./AGENTS.md)                     | [README.md](./README.md)                     | Developer automation hub and container lifecycle overview.    |
+| **L3** | **AI Agents (`@elo-tools/agents`)**          | [agents/AGENTS.md](./agents/AGENTS.md)       | [agents/README.md](./agents/README.md)       | Containerized Antigravity and Copilot CLI terminals (DooD).   |
+| **L3** | **GitHub Tooling (`@elo-tools/github`)**     | [github/AGENTS.md](./github/AGENTS.md)       | [github/README.md](./github/README.md)       | Containerized `gh`/`git` CLI services and automation scripts. |
+| **L3** | **MCP Ecosystem (`@elo-tools/mcp`)**         | [mcp/AGENTS.md](./mcp/AGENTS.md)             | [mcp/README.md](./mcp/README.md)             | Fastify SSE proxy gateway and downstream MCP adapters.        |
+| **L3** | **Turborepo Cache (`@elo-tools/turborepo`)** | [turborepo/AGENTS.md](./turborepo/AGENTS.md) | [turborepo/README.md](./turborepo/README.md) | Self-hosted Turborepo Remote Cache server and Docker volumes. |
 
-The Tools workspace manages the infrastructure for development automation, AI integration layers, and developer shell environments.
+## Operational & Security Guardrails
 
-- **MCP Gateway**: Containerized gateway translating command-line integrations (Context7, GitHub, Playwright) into Model Context Protocol Server-Sent Events (SSE).
-- **Session Containers**: Local developer workspaces mounted with shell agents (Google Antigravity CLI and GitHub Copilot) to ensure environment parity and OAuth persistence.
-- **Turborepo Remote Cache**: Dockerized server storing Turborepo build artifacts to accelerate continuous integration and local builds.
+- **Domain Isolation**: Never import business models, schemas, or UI code from `instance/` or `portal/`.
+- **DooD Safety**: When mounting `/var/run/docker.sock`, align container user permissions and mount paths strictly to prevent host file ownership drift.
+- **Secret Hygiene**: Inject API keys (`GITHUB_PERSONAL_ACCESS_TOKEN`, `CONTEXT7_API_KEY`, `TURBO_TOKEN`, `GH_TOKEN`) strictly via untracked `.env*` files or Infisical.
 
----
+## Architectural Plans & Dual-Storage Matrix
 
-## Tools Guardrails
+- Store `pt-BR` plans under `../.agents/plans/{pending,backlog,completed,superseded}/<slug>/` and mirror identically in `<appDataDir>/brain/<conversation-id>/<slug>/`.
 
-1. **Isolation Policy**: Code in this directory represents automation utilities. Do not import business domain models or schemas from `instance/` or `portal/`.
-2. **DooD Safety**: When executing commands or mapping volumes for Docker-out-of-Docker (DooD), ensure `/var/run/docker.sock` is mounted securely, and container user permissions are aligned to prevent file ownership issues on the host.
+## Required Skills
 
----
-
-## Scoped Commands
-
-Run these scripts from the monorepo root to manage the tools:
-
-- `pnpm mcp:up`: Launches the development MCP gateway and downstream tools adapters in detached Docker containers.
-- `pnpm mcp:down`: Stops the development MCP stack containers.
-- `pnpm mcp:reset`: Prunes development volumes, rebuilds adapters, and restarts the gateway.
-- `pnpm mcp:prod:up`: Launches the production MCP stack with detached containers.
-- `pnpm mcp:prod:down`: Stops the production MCP stack containers.
-- `pnpm mcp:staging:up`: Launches the staging MCP stack with detached containers.
-- `pnpm mcp:staging:down`: Stops the staging MCP stack containers.
-- `pnpm agents:up`: Launches development containerized AI terminals.
-- `pnpm agents:down`: Stops the development agent containers.
-- `pnpm agents:reset`: Wipes development agent session caches and rebuilds the containers.
-- `pnpm turbo:cache:up` / `pnpm turbo:cache:down`: Manages the development self-hosted remote cache containers.
-- `pnpm agents:prod:up` / `pnpm agents:prod:down`: Manages the production agent stack.
-- `pnpm agents:staging:up` / `pnpm agents:staging:down`: Manages the staging agent stack.
-- `pnpm antigravity:auth` / `pnpm copilot:auth`: Runs OAuth authorization inside development containers.
-- `pnpm antigravity:prod:auth` / `pnpm copilot:prod:auth`: Runs OAuth authorization inside production containers.
-- `pnpm antigravity:staging:auth` / `pnpm copilot:staging:auth`: Runs OAuth authorization inside staging containers.
-- `pnpm typecheck`: Validates TypeScript type safety across scripts and adapters.
+- `router-architect`
+- `readme-architect`
+- `infisical-vault-operator`
+- `github-flow-operator`
