@@ -15,6 +15,7 @@ This file defines the domain rules, local stack services, and directory structur
 
 Before editing or analyzing design files or brand tokens, read the local rules for the specific workspace:
 
+- **Design Assets**: [assets/AGENTS.md](./assets/AGENTS.md) — Brand design tokens, SVG icon wrappers, and vector assets.
 - **Penpot Collaborative Design**: [penpot/AGENTS.md](./penpot/AGENTS.md) — Self-hosted Penpot setup, S3 bucket mappings, PostgreSQL, and Penpot AI assistant (aide).
 - **Cloudflare R2 Storage Sync**: `bucket/AGENTS.md` — Dynamic synchronization engine for design assets, vectors, and web-ready vectors with Cloudflare R2 bucket.
 - **Workspace Documentation**: Refer to the studio documentation in `docs-ecosystem: projects/elo-organico` (docs/workspaces/studio/overview.mdx).

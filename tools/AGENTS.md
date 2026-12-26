@@ -15,6 +15,7 @@ This file defines the domain rules, containerized services, and directory struct
 
 Before editing or analyzing code in this tools context, read the local rules for the specific sub-stack:
 
+- **GitHub Automation**: [github/AGENTS.md](./github/AGENTS.md) — Repository synchronization, governance scripts, and automation utilities.
 - **MCP Ecosystem**: [mcp/AGENTS.md](./mcp/AGENTS.md) — Fastify SSE adapters, Model Context Protocol routing, and browser/git wrappers.
 - **AI Agents**: [agents/AGENTS.md](./agents/AGENTS.md) — Docker-out-of-Docker containerized terminals and shell environments.
 - **Turborepo**: [turborepo/AGENTS.md](./turborepo/AGENTS.md) — Self-hosted Remote Cache server.
