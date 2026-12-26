@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 
 // Os estilos são definidos aqui para garantir que sejam aplicados
 // sem depender de um arquivo CSS externo que pode carregar depois.
